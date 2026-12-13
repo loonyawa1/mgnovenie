@@ -16,7 +16,7 @@
 <link rel="preload" href="assets/fonts/manrope-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/cormorant-garamond-cyrillic-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="assets/vendor/three.min.js">
-<link rel="stylesheet" href="assets/css/style.css?mxl847m6">
+<link rel="stylesheet" href="assets/css/style.css?mxld8sjn">
 </head>
 <body>
 <div id="loader" aria-hidden="true">
@@ -293,7 +293,7 @@
         <p class="op-place">Чуйская степь, Алтай</p>
         <p class="op-meta mono"><span>50°00′ с. ш. · 88°40′ в. д.</span><i> &nbsp;·&nbsp; </i><span>сезон: 12—13 августа</span></p>
       </div>
-      <p class="op-beat">Весь лагерь хором сказал «о-о-о», как на салюте.</p>
+      <p class="op-beat">Весь лагерь хором сказал «<span class="nb">о-о-о</span>», как на салюте.</p>
       <p class="op-hint mono">нажмите на небо — загадайте желание</p>
     </div>
   </div>
@@ -723,13 +723,27 @@
       </ol>
     </div>
   </div>
+  <section class="foot-tools" aria-labelledby="tools-h">
+    <h2 class="foot-h mono" id="tools-h">Чем сделан этот сайт</h2>
+    <dl>
+      <div><dt>Three.js и WebGL</dt><dd>3D-мир за страницей: шесть сцен, свет, туман, сияние, вода и лёд написаны на шейдерах GLSL</dd></div>
+      <div><dt>GSAP и Lenis</dt><dd>анимации при прокрутке и плавный ход страницы</dd></div>
+      <div><dt>HTML, CSS, JavaScript</dt><dd>вёрстка и логика с нуля, без конструкторов и готовых шаблонов</dd></div>
+      <div><dt>Sentinel-2 и Copernicus DEM</dt><dd>снимки со спутника и карта высот: из них сделаны горы, долина и берега</dd></div>
+      <div><dt>Web Audio API</dt><dd>звук: музыка каждого места собирается прямо в браузере</dd></div>
+      <div><dt>Node.js, sharp, geotiff.js</dt><dd>обработка снимков, расчёт рельефа и теней, сборка страницы</dd></div>
+      <div><dt>Git и GitHub Pages</dt><dd>хранение кода и публикация сайта</dd></div>
+      <div><dt>Claude Code</dt><dd>ИИ-помощник: помогал писать код, шейдеры и расчёты рельефа</dd></div>
+    </dl>
+  </section>
   <details class="foot-credits">
-    <summary class="mono">Фотографии и карты: авторы и лицензии</summary>
+    <summary class="mono">Фотографии, карты и звуки: авторы и лицензии</summary>
     <ol>
-        <li>Спутниковые снимки местности — <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>, EOX IT Services GmbH (содержит изменённые данные Copernicus Sentinel 2016–2017), CC BY 4.0</li>
-        <li>Эльбрус — снимок <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Copernicus Sentinel-2</a> от 2 июля 2019 года (изменённые данные) и карта высот <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener">Copernicus DEM GLO-30</a>: © DLR e.V. 2010–2014 и © Airbus Defence and Space GmbH 2014–2018, предоставлена в рамках программы COPERNICUS Европейским союзом и ESA</li>
+        <li>Снимки мест — <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Copernicus Sentinel-2</a> (изменённые данные Copernicus Sentinel): Териберка, 17 марта 2021; Алтай, 27 августа 2019; Эльбрус, 2 июля 2019; Долина гейзеров, 9 сентября 2023; Байкал, 18 марта 2020</li>
+        <li>Карты высот — <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener">Copernicus DEM GLO-30</a>: © DLR e.V. 2010–2014 и © Airbus Defence and Space GmbH 2014–2018, предоставлены в рамках программы COPERNICUS Европейским союзом и ESA</li>
+        <li>Горизонт за Эльбрусом — <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>, EOX IT Services GmbH (содержит изменённые данные Copernicus Sentinel 2016–2017), CC BY 4.0, и <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen; данные SRTM, ETOPO1, GMTED2010)</li>
         <li>Фактура скал — <a href="https://polyhaven.com/textures/rock" target="_blank" rel="noopener">Poly Haven</a>, CC0</li>
-        <li>Рельеф остальных мест — <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen; данные SRTM, ArcticDEM, ETOPO1, GMTED2010)</li>
+        <li>Голос льда и бульканье грязевых котлов — записи Йеллоустонского парка, <a href="https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm" target="_blank" rel="noopener">National Park Service</a>, общественное достояние</li>
         <li>Земля днём и ночью — NASA Earth Observatory, Blue Marble и Black Marble</li>
         <li>Панорама Млечного Пути — <a href="https://commons.wikimedia.org/wiki/File:ESO_-_Milky_Way.jpg" target="_blank" rel="noopener">ESO / S. Brunier</a>, CC BY 4.0</li>
         <li><a href="https://commons.wikimedia.org/wiki/File:ISS-45_Moscow,_Russia_night_view.jpg" target="_blank" rel="noopener">ISS-45 Moscow, Russia night view</a> — NASA, Public domain</li>
@@ -797,8 +811,8 @@
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/SplitText.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
-<script src="assets/js/sound.js?mxl1713z"></script>
-<script>window.WORLD_SRC='./world.js?mxl847kj'</script>
-<script src="assets/js/main.js?mxl7sdnc"></script>
+<script src="assets/js/sound.js?mxl9nxsc"></script>
+<script>window.WORLD_SRC='./world.js?mxld7cgm'</script>
+<script src="assets/js/main.js?mxld0hsw"></script>
 </body>
 </html>

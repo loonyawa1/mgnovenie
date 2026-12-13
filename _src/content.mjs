@@ -297,6 +297,18 @@ export const research = [
     src: 'Piff et al., 2015' },
 ];
 
+// Чем сделан сайт: [инструмент, что он здесь делает]
+export const tools = [
+  ['Three.js и WebGL', '3D-мир за страницей: шесть сцен, свет, туман, сияние, вода и лёд написаны на шейдерах GLSL'],
+  ['GSAP и Lenis', 'анимации при прокрутке и плавный ход страницы'],
+  ['HTML, CSS, JavaScript', 'вёрстка и логика с нуля, без конструкторов и готовых шаблонов'],
+  ['Sentinel-2 и Copernicus DEM', 'снимки со спутника и карта высот: из них сделаны горы, долина и берега'],
+  ['Web Audio API', 'звук: музыка каждого места собирается прямо в браузере'],
+  ['Node.js, sharp, geotiff.js', 'обработка снимков, расчёт рельефа и теней, сборка страницы'],
+  ['Git и GitHub Pages', 'хранение кода и публикация сайта'],
+  ['Claude Code', 'ИИ-помощник: помогал писать код, шейдеры и расчёты рельефа']
+];
+
 export const sources = [
   ['Keltner D., Haidt J. Approaching awe, a moral, spiritual, and aesthetic emotion // Cognition and Emotion. 2003. Vol. 17, № 2.', 'https://doi.org/10.1080/02699930302297'],
   ['Bai Y. et al. Awe, the diminished self, and collective engagement: Universals and cultural variations in the small self // Journal of Personality and Social Psychology. 2017. Vol. 113, № 2.', 'https://doi.org/10.1037/pspa0000087'],

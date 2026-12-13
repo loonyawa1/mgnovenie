@@ -66,7 +66,7 @@
     m.space = [[0, 0], [hero.b - vh, 1], [grid.t - vh * .75, 1.12], [grid.t + vh * .05, 1.75], [(grid.t + grid.b) / 2, 2.35], [grid.b - vh * .9, 2.5], [st.b - vh * .45, 2.9],
       [post.t - vh * .2, 3.02], [post.t + (post.b - vh - post.t) * .3, 3.35], [post.b - vh * 1.35, 4], [a0, 5]];
     var d = box('#dive'), g = box('#gallery'), af = box('#after');
-    m.dive = [d.t - vh * .35, d.b - vh]; m.gal = [g.t, g.b, af.t]; m.out = [af.b - vh * .9, full - vh]; m.max = full - vh; m.foot = box('.foot').t - vh * .55;
+    m.dive = [d.t - vh * .35, d.b - vh]; m.gal = [g.t, g.b, af.t]; m.out = [af.b - vh * .9, full - vh]; m.max = full - vh; m.altH = alt.clientHeight; m.foot = box('.foot').t - vh * .55;
     marks = m;
     light = m.ch.filter(function (c) { return c.key === 'baikal'; }).map(function (c) { return [c.b + vh * .12, c.e - vh * .62]; });
     // над пролётами подложка под шапкой не нужна: там под ней ничего не проезжает
@@ -93,13 +93,13 @@
     return { n: 'space', p: map(y, m.out[0], m.out[1], 6, 7), off: y < m.out[0] - vh * .15, q: y > m.foot };
   }
   var VC = [.008, .035, .045], lastN = '', wantNext = '', altTxt = '', isLight = false;
-  var here = $('.here'), hereT = $('.here b'), diveN = $('.dive-n span'), alt = $('.alt'), altM = $('.alt-m'), bar0 = $('.topbar'), quiet = false, clear = true, altB = $('.alt-m b');
+  var here = $('.here'), hereT = $('.here b'), diveN = $('.dive-n span'), alt = $('.alt'), altM = $('.alt-m'), bar0 = $('.topbar'), quiet = false, clear = true, altY = -1, altB = $('.alt-m b');
   function tick() {
     if (!marks) return;
     var y = scrollY, s = stage(y);
     if (World) {
       World.set(s.n, s.p, s.v || 0, VC); World.pause(!!s.off);
-      if (s.n !== lastN) { lastN = s.n; if (weak) World.keep(s.n); }
+      if (s.n !== lastN) { lastN = s.n; if (weak || touch) World.keep(s.n); }
       // следующую сцену грузим заранее, пока человек читает
       var k = s.n === 'space' ? (y > marks.max * .7 ? '' : 'aurora') : keys[keys.indexOf(s.n) + 1] || 'space';
       if (s.n === 'space' && s.p < .3 && touch) k = '';
@@ -111,8 +111,12 @@
       }
     }
     if (s.n === 'baikal') { var q = clamp((s.p - 1.1) / .9, 0, 1); diveN.textContent = q ? '−' + fmt.format(Math.round(1642 * Math.pow(q, 1.5))) : '0'; }
-    here.style.opacity = s.n === 'space' && World ? clamp((s.p - 2.885) * 22, 0, 1) * clamp((3.1 - s.p) * 14, 0, 1) : 0;
-    altM.style.top = clamp(y / marks.max, 0, 1) * 100 + '%';
+    // метка стоит ровно на планете: мир сам говорит, где она сейчас на экране
+    var e = World && World.earth, hop = s.n === 'space' && e ? clamp((s.p - 2.885) * 22, 0, 1) * clamp((3.1 - s.p) * 14, 0, 1) : 0;
+    here.style.opacity = hop;
+    if (hop) { here.style.transform = 'translate3d(' + (e.x * innerWidth).toFixed(1) + 'px,' + (e.y * innerHeight).toFixed(1) + 'px,0)'; here.style.setProperty('--r', Math.max(26, e.r * innerHeight * 1.5).toFixed(1) + 'px'); }
+    var my = Math.round(clamp(y / marks.max, 0, 1) * marks.altH * 2) / 2;
+    if (my !== altY) { altY = my; altM.style.transform = 'translate3d(0,' + my + 'px,0)'; }
     if (!!(s.off || s.q) !== quiet) { quiet = !!(s.off || s.q); alt.classList.toggle('quiet', quiet); }
     var cl = open.some(function (r) { return y > r[0] && y < r[1]; });
     if (cl !== clear) { clear = cl; bar0.classList.toggle('clear', cl); }
@@ -123,11 +127,15 @@
   function noWorld() { World = null; root.classList.add('no-gl'); root.classList.remove('gl-wait'); stageReady = true; }
 
   var bar = $('.ld-bar i');
-  // телефонам, планшетам и компьютерам с малой памятью — облегчённые модели и снимки
-  var weak = touch || innerWidth < 900 || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 2;
+  // Качество — по мощности, а не по сенсорному экрану: сильный планшет получает те же снимки и модели, что и компьютер.
+  // Облегчённые — телефонам, устройствам с малой памятью и тем, у кого 3D однажды уже упало от нехватки памяти.
+  var mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency || 4, phone = Math.min(screen.width, screen.height) < 600, fell = false;
+  try { fell = localStorage.getItem('3d-light') === '1'; } catch (e) { /* хранилище закрыто */ }
+  var weak = fell || (touch ? phone || cores < 8 || !(mem ? mem >= 8 : /Mac|iP/.test(navigator.platform || '')) : innerWidth < 900 || (mem || 8) <= 4 || cores <= 2);
   var worldReady = import(window.WORLD_SRC || './world.js').then(function (mod) {
     World = mod.create($('#world'), {
-      low: weak, onlost: noWorld,
+      low: weak, smooth: touch || !weak, calm: touch, start: touch ? 1.25 : 1.6,
+      onlost: function () { if (!document.hidden) try { localStorage.setItem('3d-light', '1'); } catch (e) { /* не беда */ } noWorld(); },
       // совсем слабое устройство: вместо дёрганого 3D показываем фотографии (адрес с ?3d оставляет 3D всегда)
       onslow: /[?&]3d\b/.test(location.search) ? null : noWorld
     });
@@ -295,7 +303,7 @@
     sticky.addEventListener('click', function (e) {
       if (!World || !World.tap(e.clientX, e.clientY)) return;
       if (key === 'geysers') { Sound.boom(); return; }
-      if (key !== 'stars') return;
+      if (key !== 'stars') return; Sound.star();
       var r = sticky.getBoundingClientRect(), w = document.createElement('span'); w.className = 'wish';
       w.textContent = ['желание загадано', 'загадывайте!', 'сбудется', 'ещё одно?'][(Math.random() * 4) | 0];
       w.style.left = clamp(e.clientX - r.left, 90, innerWidth - 90) + 'px'; w.style.top = e.clientY - r.top + 'px'; sticky.appendChild(w);

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, chapters, research, sources } from './content.mjs';
+import { site, chapters, research, sources, tools } from './content.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const credits = JSON.parse(fs.readFileSync(path.join(root, 'assets/img/credits.json'), 'utf8'));
@@ -79,7 +79,7 @@ function chapter(c) {
         <p class="op-place">${esc(c.place)}</p>
         <p class="op-meta mono"><span>${esc(c.coords)}</span><i> &nbsp;·&nbsp; </i><span>сезон: ${esc(c.season)}</span></p>
       </div>
-      <p class="op-beat">${esc(c.beat)}</p>
+      <p class="op-beat">${esc(c.beat).replace(/[а-яё]+(?:-[а-яё]+)+/giu, m => `<span class="nb">${m}</span>`)}</p>
       ${c.hint ? `<p class="op-hint mono">${esc(c.hint)}</p>` : ''}
     </div>
   </div>
@@ -295,13 +295,20 @@ ${chapters.map(chapter).join('\n')}
       </ol>
     </div>
   </div>
+  <section class="foot-tools" aria-labelledby="tools-h">
+    <h2 class="foot-h mono" id="tools-h">Чем сделан этот сайт</h2>
+    <dl>
+      ${tools.map(([n, t]) => `<div><dt>${esc(n)}</dt><dd>${esc(t)}</dd></div>`).join('\n      ')}
+    </dl>
+  </section>
   <details class="foot-credits">
-    <summary class="mono">Фотографии и карты: авторы и лицензии</summary>
+    <summary class="mono">Фотографии, карты и звуки: авторы и лицензии</summary>
     <ol>
-        <li>Спутниковые снимки местности — <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>, EOX IT Services GmbH (содержит изменённые данные Copernicus Sentinel 2016–2017), CC BY 4.0</li>
-        <li>Эльбрус — снимок <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Copernicus Sentinel-2</a> от 2 июля 2019 года (изменённые данные) и карта высот <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener">Copernicus DEM GLO-30</a>: © DLR e.V. 2010–2014 и © Airbus Defence and Space GmbH 2014–2018, предоставлена в рамках программы COPERNICUS Европейским союзом и ESA</li>
+        <li>Снимки мест — <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Copernicus Sentinel-2</a> (изменённые данные Copernicus Sentinel): Териберка, 17 марта 2021; Алтай, 27 августа 2019; Эльбрус, 2 июля 2019; Долина гейзеров, 9 сентября 2023; Байкал, 18 марта 2020</li>
+        <li>Карты высот — <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener">Copernicus DEM GLO-30</a>: © DLR e.V. 2010–2014 и © Airbus Defence and Space GmbH 2014–2018, предоставлены в рамках программы COPERNICUS Европейским союзом и ESA</li>
+        <li>Горизонт за Эльбрусом — <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>, EOX IT Services GmbH (содержит изменённые данные Copernicus Sentinel 2016–2017), CC BY 4.0, и <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen; данные SRTM, ETOPO1, GMTED2010)</li>
         <li>Фактура скал — <a href="https://polyhaven.com/textures/rock" target="_blank" rel="noopener">Poly Haven</a>, CC0</li>
-        <li>Рельеф остальных мест — <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen; данные SRTM, ArcticDEM, ETOPO1, GMTED2010)</li>
+        <li>Голос льда и бульканье грязевых котлов — записи Йеллоустонского парка, <a href="https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm" target="_blank" rel="noopener">National Park Service</a>, общественное достояние</li>
         <li>Земля днём и ночью — NASA Earth Observatory, Blue Marble и Black Marble</li>
         <li>Панорама Млечного Пути — <a href="https://commons.wikimedia.org/wiki/File:ESO_-_Milky_Way.jpg" target="_blank" rel="noopener">ESO / S. Brunier</a>, CC BY 4.0</li>
         ${creditList}

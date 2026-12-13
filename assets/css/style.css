@@ -144,11 +144,11 @@ html:not(.js) #loader{display:none}
 .rcard h3{font:400 clamp(28px,2.6vw,44px)/1.05 var(--serif);margin-bottom:.6em}
 .rcard p{color:rgba(239,232,220,.88);max-width:56ch}
 .rc-src{color:var(--mute)!important;margin:1.4rem 0 0}
-.here{position:fixed;z-index:2;left:68%;top:56%;width:0;height:0;opacity:0;pointer-events:none}
-.here::before{content:"";position:absolute;width:64px;height:64px;margin:-32px;border:1px solid rgba(255,255,255,.75);border-radius:50%;animation:here 2.6s ease-out infinite}
+.here{--r:32px;position:fixed;z-index:2;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none}
+.here::before{content:"";position:absolute;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1);border:1px solid rgba(255,255,255,.75);border-radius:50%;animation:here 2.6s ease-out infinite}
 @keyframes here{0%{transform:scale(.45);opacity:0}25%{opacity:1}100%{transform:scale(1.5);opacity:0}}
-.here span{position:absolute;left:44px;top:-1.1em;white-space:nowrap;font:italic 400 30px/1 var(--serif)}
-.here b{position:absolute;left:45px;top:1.5em;white-space:nowrap;font-weight:400;color:var(--mute)}
+.here span{position:absolute;left:calc(var(--r) + 16px);top:-1.1em;white-space:nowrap;font:italic 400 30px/1 var(--serif)}
+.here b{position:absolute;left:calc(var(--r) + 17px);top:1.5em;white-space:nowrap;font-weight:400;color:var(--mute)}
 .why-stats.why-stats{margin-right:max(170px,calc((100% - 1600px)/2 + var(--pad)))}
 .why-stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:34vh;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(5,9,18,.84)}
 .why-stats.wrap{max-width:calc(1600px - 2*var(--pad));margin-left:max(var(--pad),calc((100% - 1600px)/2 + var(--pad)));margin-right:max(var(--pad),calc((100% - 1600px)/2 + var(--pad)));padding:0}
@@ -433,6 +433,12 @@ html:not(.js) #loader{display:none}
 .foot-src li{margin-bottom:.6em}
 .foot a{text-decoration-color:rgba(239,232,220,.3);text-underline-offset:3px}
 .foot a:hover{color:var(--bone)}
+.foot-tools{margin-top:7vh}
+.foot-tools h2{margin:0 0 1.2rem;font-weight:400}
+.foot-tools dl{display:grid;grid-template-columns:repeat(4,1fr);gap:0 clamp(20px,2.6vw,46px);margin:0}
+.foot-tools div{border-top:1px solid var(--line);padding:1.1rem 0 2rem}
+.foot-tools dt{font:400 1.45rem/1.15 var(--serif);color:var(--bone)}
+.foot-tools dd{margin:.55rem 0 0;font-size:.84rem;line-height:1.5;max-width:34ch}
 .foot-credits{margin-top:5vh;border-top:1px solid var(--line);padding-top:1.4rem}
 .foot-credits summary{cursor:pointer;color:var(--bone);padding:.4em 0}
 .foot-credits ol{columns:2;column-gap:40px;font-size:.78rem;margin-top:1.4rem}
@@ -466,7 +472,6 @@ html:not(.js) #loader{display:none}
   .portrait{position:relative;top:0;max-width:440px;width:100%;margin:0 auto}
   .why-list{width:100%;gap:56vh;max-width:600px;margin:0 auto}
   .why-grid{margin-top:46vh}
-  .here{left:50%;top:35%}
   .why-stats.why-stats{grid-template-columns:1fr;margin-right:var(--pad)}
   .why-quote{margin-top:64vh}
   .ch--aurora .gal-imgs{position:relative;top:0;margin-top:0}
@@ -474,6 +479,7 @@ html:not(.js) #loader{display:none}
   .outro-cols{grid-template-columns:1fr;margin-right:0}
   .after-h{position:relative;top:0}
   .foot-credits ol{columns:1}
+  .foot-tools dl{grid-template-columns:1fr 1fr}
   .letter .postmark{display:none}
   .letter .stamp{width:62px}
   .cal-row{grid-template-columns:1fr}
@@ -517,3 +523,15 @@ html:not(.js) #loader{display:none}
   .ch--aurora .gi,.here::before,.hu-scroll i{animation:none}
   .ld-word .ch{animation-duration:.01s}
 }
+
+/* Сенсорные экраны: у букв, которые двигаются вместе с прокруткой, тени поменьше, а крупные надписи — готовыми слоями.
+   Иначе планшет перерисовывает размытие на каждом кадре. */
+@media (pointer:coarse){
+.hw-big{text-shadow:0 4px 26px rgba(4,8,22,.5)}.hw-small{text-shadow:0 0 22px rgba(5,8,20,.6)}
+.hw-big .ch,.hw-small,.op-title,.op-beat,.hero-after,.env{will-change:transform,opacity}
+.hero-after,.scrub-text,.why-quote,.post-head,.fly-head{text-shadow:0 1px 16px rgba(3,6,14,.95)}
+.op-title{text-shadow:0 0 24px rgba(4,8,18,.6)}.op-beat{text-shadow:0 1px 18px rgba(4,8,18,.85)}
+.op--aurora .op-h{text-shadow:0 0 26px rgba(93,255,176,.5)}
+.dive-n{text-shadow:0 2px 20px rgba(0,40,54,.6)}.dive-t{text-shadow:0 1px 14px rgba(0,40,54,.7)}
+}
+.nb{white-space:nowrap}
