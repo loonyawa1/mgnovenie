@@ -51,7 +51,7 @@ button{font:inherit;color:inherit}
 .kicker::before{content:"";width:2.4em;height:1px;background:currentColor;opacity:.6}
 
 /* ---------- 3D-мир за страницей ---------- */
-#world{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;transition:opacity .7s;touch-action:pan-y}
+#world{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;transition:opacity .2s;touch-action:pan-y}
 .gl-wait #world{opacity:0}
 .no-gl #world{display:none}
 main,.foot{position:relative;z-index:1}
@@ -60,6 +60,11 @@ main{overflow-x:clip} /* выезжающие сбоку блоки не дол�
 .op-photo img{width:100%;height:100%;object-fit:cover}
 .op-photo::after{content:"";position:absolute;inset:0;background:rgba(4,8,15,.35)}
 .no-gl .op-photo,.gl-wait .op-photo{display:block}
+/* сцена догрузилась: фото растворяется поверх неё, чёрного кадра между ними нет */
+@supports (transition-behavior:allow-discrete){
+  .op-photo{opacity:0;transition:opacity .9s .35s,display 1.25s allow-discrete}
+  .no-gl .op-photo,.gl-wait .op-photo{opacity:1;transition:none}
+}
 
 #jump{position:fixed;inset:0;z-index:70;background:#05080f;opacity:0;pointer-events:none;transition:opacity .4s ease}
 #jump.on{opacity:1}
