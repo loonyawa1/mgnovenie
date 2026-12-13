@@ -255,12 +255,38 @@
     lines('.why-quote p');
   }
 
+  /* ---------- конверт: клапан откидывается, и только потом выезжает письмо ---------- */
+  function envelope(e) {
+    var flap = $('.env-flap', e), tl = gsap.timeline({ paused: true });
+    tl.to($('.env-in', e), { y: -10, scale: 1.05, duration: .6, ease: 'power2.out' }, 0)
+      .to(flap, { scaleY: -1, duration: .44, ease: 'sine.inOut', force3D: false }, 0)   // поворот на 180° в проекции: края остаются ровными
+      .set(flap, { zIndex: 1 }, .22).set($('.ef-in', e), { opacity: 1 }, .22)
+      .to($('.env-paper', e), { yPercent: -46, duration: .55, ease: 'power2.out' }, .3);
+    function open(on) {
+      e.classList.toggle('open', on);
+      if (reduce) tl.progress(on ? 1 : 0); else if (on) tl.timeScale(1).play(); else tl.timeScale(1.35).reverse();
+    }
+    e.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') open(true); });
+    e.addEventListener('pointerleave', function (ev) { if (ev.pointerType !== 'touch') open(false); });
+    e.addEventListener('focus', function () { if (e.matches(':focus-visible')) open(true); });
+    e.addEventListener('blur', function () { open(false); });
+    return open;
+  }
+
   /* ---------- конверты слетаются и раскладываются веером ---------- */
   function post() {
     lines('.post-h');
-    var envs = $$('.env');
+    var envs = $$('.env'), opens = envs.map(envelope);
     if (reduce) { envs.forEach(function (e, i) { var d = i - 2; gsap.set(e, small() ? { x: d * 5 + 'vw', y: d * 6.4 + 'vh', rotation: d * 4 } : { x: d * 17.7 + 'vw', rotation: d * 4 }); }); return; }
-    var tl = gsap.timeline({ scrollTrigger: stick('#post', { start: 'top 30%', invalidateOnRefresh: true }) });
+    // без мыши навести нельзя: на планшете конверты раскрываются сами, по очереди, когда разложились веером
+    var auto = !mq('(any-hover: hover)'), opened = false, turns = [];
+    function fan(st) {
+      var on = !small() && st.progress > .6;
+      if (on === opened) return;
+      opened = on; turns.forEach(function (t) { t.kill(); });
+      turns = opens.map(function (o, i) { return gsap.delayedCall(i * (on ? .16 : .05), o, [on]); });
+    }
+    var tl = gsap.timeline({ scrollTrigger: stick('#post', { start: 'top 30%', invalidateOnRefresh: true, onUpdate: auto ? fan : null }) });
     envs.forEach(function (e, i) {
       var d = i - 2, a = Math.abs(d);
       gsap.set(e, { zIndex: 10 - a });

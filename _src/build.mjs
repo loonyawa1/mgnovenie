@@ -96,9 +96,9 @@ ${parts}
 const envelopes = chapters.map((c, i) => `
       <a class="env env--${c.key}" href="#ch-${c.key}"><span class="env-in">
         <span class="env-back"></span>
-        <span class="env-paper"></span>
+        <svg class="env-flap" viewBox="0 0 300 90" aria-hidden="true"><path class="ef-out" d="M3 0H297Q301 0 298 2L157 84Q150 88 143 84L2 2Q-1 0 3 0Z"/><path class="ef-in" d="M17 0H283L154 75Q150 77 146 75Z"/></svg>
+        <span class="env-paper"><span class="hand">${esc(c.letters[0].greet)}</span></span>
         <span class="env-front"></span>
-        <span class="env-flap"></span>
         <span class="env-stamp">${img(c.stamp, '', { sizes: '90px', lb: false })}</span>
         ${postmark(c.envelope.city, c.letters[0].date.split(', ')[1], 'env' + i)}
         <span class="env-to hand">Кому: ${esc(c.envelope.to)}</span>
