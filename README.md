@@ -40,6 +40,7 @@ node _src/build.mjs --serve
 - `assets/js/world.js` — 3D-мир за страницей (WebGL): шесть сцен и путь камеры в каждой;
 - `assets/js/sound.js` — звук мест, собирается прямо в браузере, по умолчанию выключен;
 - `assets/world/` — данные 3D-мира: рельеф, спутниковые снимки, карта звёзд;
+- `_src/terrain/` — как посчитан рельеф Эльбруса (для работы сайта не нужно);
 - `assets/img/` — фотографии, авторы и лицензии в `credits.json`;
 - `assets/vendor/` — three.js, GSAP и Lenis;
 - `assets/fonts/` — шрифты с кириллицей (SIL Open Font License).
@@ -50,10 +51,14 @@ node _src/build.mjs --serve
 
 Горы, берег и долина — настоящие:
 
-- рельеф — Terrain Tiles (Mapzen, открытые данные о высотах);
-- поверхность — Sentinel-2 cloudless 2016, EOX IT Services GmbH, содержит изменённые данные Copernicus Sentinel 2016 (CC BY 4.0);
+- Эльбрус — снимок Copernicus Sentinel-2 от 2 июля 2019 года и карта высот Copernicus DEM GLO-30. Мелкие детали скал, уточнённая граница снега и тени рассчитаны заранее и лежат готовыми в `assets/world/` (`mtn-*`, `mid-*`, `far-*`);
+- фактура скал — Poly Haven (CC0);
+- рельеф остальных мест — Terrain Tiles (Mapzen, открытые данные о высотах);
+- поверхность остальных мест — Sentinel-2 cloudless 2016, EOX IT Services GmbH, содержит изменённые данные Copernicus Sentinel 2016 (CC BY 4.0);
 - Земля днём и ночью — NASA Blue Marble и Black Marble;
 - Млечный Путь — ESO / S. Brunier (CC BY 4.0).
+
+На слабых устройствах сайт сам снижает чёткость, затем упрощает сцены, а если и этого мало — показывает фотографии вместо 3D. Адрес с `?3d` на конце оставляет 3D в любом случае.
 
 Глубина под байкальским льдом показана условно: точной карты дна в открытых данных нет.
 

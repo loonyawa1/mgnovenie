@@ -99,7 +99,7 @@
     var y = scrollY, s = stage(y);
     if (World) {
       World.set(s.n, s.p, s.v || 0, VC); World.pause(!!s.off);
-      if (s.n !== lastN) { lastN = s.n; if (touch) World.keep(s.n); }
+      if (s.n !== lastN) { lastN = s.n; if (weak) World.keep(s.n); }
       // следующую сцену грузим заранее, пока человек читает
       var k = s.n === 'space' ? (y > marks.max * .7 ? '' : 'aurora') : keys[keys.indexOf(s.n) + 1] || 'space';
       if (s.n === 'space' && s.p < .3 && touch) k = '';
@@ -123,8 +123,14 @@
   function noWorld() { World = null; root.classList.add('no-gl'); root.classList.remove('gl-wait'); stageReady = true; }
 
   var bar = $('.ld-bar i');
+  // телефонам, планшетам и компьютерам с малой памятью — облегчённые модели и снимки
+  var weak = touch || innerWidth < 900 || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 2;
   var worldReady = import(window.WORLD_SRC || './world.js').then(function (mod) {
-    World = mod.create($('#world'), { low: touch || innerWidth < 900, onlost: noWorld });
+    World = mod.create($('#world'), {
+      low: weak, onlost: noWorld,
+      // совсем слабое устройство: вместо дёрганого 3D показываем фотографии (адрес с ?3d оставляет 3D всегда)
+      onslow: /[?&]3d\b/.test(location.search) ? null : noWorld
+    });
     if (!World) { noWorld(); return; }
     World.onload = function (n) { bar.style.transform = 'scaleX(' + Math.min(1, .15 + n * .21) + ')'; };
     World.onstate = function (ok) { if (ok !== stageReady) { stageReady = ok; root.classList.toggle('gl-wait', !ok); } };

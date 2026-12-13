@@ -1,0 +1,7 @@
+import sharp from 'sharp';import fs from 'node:fs';const G='./work/',O='../../assets/world/';const raw=(n,k,N,c=1)=>sharp(fs.readFileSync(G+n+'.'+k),{raw:{width:N,height:N,channels:c},limitInputPixels:false});
+const sz=f=>(fs.statSync(O+f).size/1024|0);
+for(const[n,N]of[['mtn',4096],['mid',2048],['far',1024]]){ const qc=n==='mtn'?74:76; await raw(n,'alb',N,3).webp({quality:qc,effort:5}).toFile(O+n+'-c.webp'); console.log(n,'цвет',sz(n+'-c.webp'));
+ for(const k of['nx','nz','hor','ao']){const q={nx:72,nz:72,hor:80,ao:70}[k],W=k==='ao'?(n==='mtn'?1024:N/2):k==='hor'&&n!=='mtn'?N/2:N;await raw(n,k,N).resize(W,W).webp({quality:q,effort:5}).toFile(O+n+'-'+k+'.webp');console.log(n,k,sz(n+'-'+k+'.webp'));} }
+// облегчённые копии, низкие высоты для облаков, фактура скал
+for(const[n,N]of[['mtn',4096],['mid',2048],['far',1024]]){ await raw(n,'alb',N,3).resize(N/2,N/2,{kernel:'lanczos3'}).webp({quality:72,effort:5}).toFile(O+n+'-c-s.webp'); for(const k of['nx','nz','hor','ao']){const W=(k==='ao'?(n==='mtn'?1024:N/4):k==='hor'&&n!=='mtn'?N/4:N/2);await raw(n,k,N).resize(W,W).webp({quality:70,effort:5}).toFile(O+n+'-'+k+'-s.webp');} }
+{const b=fs.readFileSync(G+'mid.H'),H=new Float32Array(b.buffer,b.byteOffset,b.length/4),N=2049,W=1024,B=Buffer.alloc(W*W);for(let j=0;j<W;j++)for(let i=0;i<W;i++){const o=(j*2+1)*N+i*2+1;const h=(H[o]+H[o-1]+H[o+1]+H[o-N]+H[o+N])/5;B[j*W+i]=Math.max(0,Math.min(255,Math.round((h-2200)/1400*255)));}await sharp(B,{raw:{width:W,height:W,channels:1}}).webp({quality:85,effort:5}).toFile(O+'lo.webp');}

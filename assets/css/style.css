@@ -506,6 +506,7 @@ html:not(.js) #loader{display:none}
   .ch-body{padding-top:46vh}
   .topbar{padding-top:14px}
 }
+@media (max-height:640px){.now{display:none}}
 @media (max-height:560px) and (orientation:landscape){
   .hw-big{font-size:min(14.6vw,34vh)}.hw-small{font-size:min(7.4vw,18vh)}
   .op-h{font-size:min(17vw,44vh)}.op--geysers .op-h{font-size:min(13.6vw,36vh)}

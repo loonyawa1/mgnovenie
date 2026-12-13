@@ -32,13 +32,32 @@ void main(){ vec4 v=uInvP*vec4(position.xy,1.,1.); vDir=mat3(cameraWorldForFull)
 /* ------------------------------------------------------------------ загрузка */
 let renderer, low = false, noiseTex, done = 0;
 const texLoader = new T.TextureLoader();
+// картинки раскодируем в стороне от страницы, чтобы прокрутка не подвисала; где браузер так не умеет — по-старому
+let flipOk = null;
+function canFlip() {
+  if (flipOk) return flipOk;
+  return flipOk = (async () => {
+    try {
+      const c = document.createElement('canvas'); c.width = 1; c.height = 2; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillRect(0, 1, 1, 1);
+      const b = await createImageBitmap(c, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), d = document.createElement('canvas'); d.width = 1; d.height = 2; const y = d.getContext('2d', { willReadFrequently: true }); y.drawImage(b, 0, 0);
+      return y.getImageData(0, 1, 1, 1).data[0] > 200 && y.getImageData(0, 0, 1, 1).data[0] < 50;
+    } catch (e) { return false; }
+  })();
+}
+async function image(name, setup) {
+  if (await canFlip()) try {
+    const r = await fetch(BASE + name); if (!r.ok) throw new Error(name + ' ' + r.status);
+    const b = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    const t = new T.Texture(b); t.flipY = false; t.needsUpdate = true; setup(t); renderer.initTexture(t); return t;
+  } catch (e) { /* ниже обычный путь */ }
+  return new Promise((res, rej) => texLoader.load(BASE + name, t => { setup(t); renderer.initTexture(t); res(t); }, undefined, rej));
+}
 function tex(name, { repeat = false } = {}) {
-  return new Promise((res, rej) => texLoader.load(BASE + name, t => {
+  return image(name, t => {
     t.colorSpace = T.NoColorSpace; t.anisotropy = low ? 2 : 8;
     if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping;
     t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter;
-    renderer.initTexture(t); done++; api && api.onload && api.onload(done); res(t);
-  }, undefined, rej));
+  }).then(t => { done++; api && api.onload && api.onload(done); return t; });
 }
 const sized = n => low ? n.replace('.webp', '-s.webp') : n;
 
@@ -111,7 +130,6 @@ void main(){
 }`;
 
 const META = {
-  elb: { km: 26, min: 1814, s: .407315, n: 512 }, elbfar: { km: 150, min: 4.8, s: .425817, n: 256 },
   ter: { km: 24, min: 0, s: .401314, n: 384 }, terf: { km: 90, min: 0, s: .401809, n: 256 },
   alt: { km: 60, min: 1533.3, s: .40084, n: 384 }, altf: { km: 200, min: 708.4, s: .374093, n: 256 },
   gey: { km: 12, min: 123.8, s: .393211, n: 512 }, geyf: { km: 90, min: 0, s: .413887, n: 256 },
@@ -357,31 +375,177 @@ async function stars() {
   };
 }
 
+/* ------------------------------------------------------------------ точный рельеф для гор
+   Высоты Copernicus GLO-30 и снимок Sentinel-2 заранее досчитаны до шага 5 м: кулуары, снежные языки, тени.
+   Сетка густая там, где пролетает камера, и редкая там, где её не видно. */
+const REL = {
+  mtn: { cx: 0.3, cz: 4.2, km: 20, min: 1890.2838490410309 },
+  mid: { cx: -0.5, cz: 2.5, km: 72, min: 603.0817243416235 },
+  far: { cx: 0, cz: 0, km: 150, min: 0 }
+};
+async function bin(name) {
+  const r = await fetch(BASE + name); if (!r.ok) throw new Error(name + ' ' + r.status);
+  return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+// дерево делений треугольников: бит «делить или нет» + поправка высоты в середине стороны
+async function reliefGeo(file, M, hole) {
+  const b = await bin(file), dv = new DataView(b.buffer, b.byteOffset), nh = dv.getUint32(4, true), nt = dv.getUint32(8, true), S = dv.getUint32(12, true), nb = Math.ceil(dv.getUint32(0, true) / 8), hi = 16 + nb, lo = hi + nh, n = S - 1;
+  const pos = new Float32Array(nh * 3), uv = new Float32Array(nh * 2), q = new Int32Array(nh), ix = new Uint32Array(nt * 3), seen = new Map(); let vc = 0, bc = 0, tc = 0;
+  const vert = (x, y, p) => {
+    const k = y * S + x, o = seen.get(k); if (o !== undefined) return o;
+    const z = (b[hi + vc] << 8) | b[lo + vc], v = p + ((z >>> 1) ^ -(z & 1)), i = vc++; seen.set(k, i); q[i] = v;
+    const u = x / n, w = y / n, X = M.cx + (u - .5) * M.km, Z = M.cz + (w - .5) * M.km; let Y = (M.min + v * .25) / 1000 - (X * X + Z * Z) * .0000785;
+    // под ближним участком дальний уходит вниз, чтобы не просвечивать
+    if (hole) { const e = Math.max(hole[0] - X, X - hole[1], hole[2] - Z, Z - hole[3]); if (e < 0) Y -= 4 * smooth(0, 1.4, -e) + .04; }
+    pos[i * 3] = X; pos[i * 3 + 1] = Y; pos[i * 3 + 2] = Z; uv[i * 2] = u; uv[i * 2 + 1] = 1 - w; return i;
+  };
+  const rec = (ax, ay, a, bx, by, d, cx, cy, c) => {
+    if (Math.abs(ax - cx) + Math.abs(ay - cy) > 1) {
+      const s = (b[16 + (bc >> 3)] >> (bc & 7)) & 1; bc++;
+      if (s) { const mx = (ax + bx) >> 1, my = (ay + by) >> 1, m = vert(mx, my, (q[a] + q[d]) >> 1); rec(cx, cy, c, ax, ay, a, mx, my, m); rec(bx, by, d, cx, cy, c, mx, my, m); return; }
+    }
+    ix[tc++] = a; ix[tc++] = d; ix[tc++] = c;
+  };
+  const a = vert(0, 0, 0), c = vert(n, 0, 0), d = vert(0, n, 0), e = vert(n, n, 0);
+  rec(0, 0, a, n, n, e, n, 0, c); rec(n, n, e, 0, 0, a, 0, n, d);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(new T.BufferAttribute(ix, 1)); return g;
+}
+const plane8 = name => image(name, t => { t.colorSpace = T.NoColorSpace; t.format = T.RedFormat; t.generateMipmaps = false; t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; });
+// четыре серые карты складываем в одну цветную: в кадре это одно чтение вместо четырёх
+async function pack(files, repeat) {
+  const u = {}, list = []; for (let i = 0; i < 4; i++) { const t = files[i] ? await plane8(files[i]) : null; list.push(t); u['t' + i] = { value: t || list[0] }; }
+  const im = list[0].image, rt = new T.WebGLRenderTarget(im.width, im.height, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, depthBuffer: false, anisotropy: low ? 2 : 8 });
+  rt.texture.colorSpace = T.NoColorSpace; if (repeat) rt.texture.wrapS = rt.texture.wrapT = T.RepeatWrapping;
+  const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; varying vec2 v; uniform sampler2D t0,t1,t2,t3; void main(){ gl_FragColor=vec4(texture2D(t0,v).r,texture2D(t1,v).r,texture2D(t2,v).r,texture2D(t3,v).r); }', uniforms: u, depthTest: false, depthWrite: false })), sc = new T.Scene();
+  m.frustumCulled = false; sc.add(m); const was = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(sc, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)); renderer.setRenderTarget(was);
+  list.forEach(t => t && t.dispose()); m.geometry.dispose(); m.material.dispose(); rt.texture.userData.rt = rt; return rt.texture;
+}
+
+// небо рассвета: тень Земли у горизонта, розовый пояс Венеры над ней, синева выше
+const DAWN = /* glsl */`
+uniform vec3 uSunD; uniform float uW,uE;
+vec3 dawn(vec3 d){
+  float e=max(d.y+.02,0.); vec2 a=normalize(d.xz),s=normalize(uSunD.xz); float m=dot(a,s); float an=smoothstep(.45,-.75,m),su=smoothstep(.0,1.,m);
+  vec3 zen=mix(vec3(.012,.026,.085),vec3(.045,.125,.33),uW), hor=mix(vec3(.10,.125,.24),vec3(.36,.375,.48),uW);
+  hor=mix(hor,mix(vec3(.95,.36,.16),vec3(1.5,.92,.56),uW),su*.85);
+  vec3 c=mix(hor,zen,1.-exp(-e*mix(4.2,3.4,uW)));
+  float hb=.035-uE*1.1; // край тени Земли опускается, пока солнце поднимается
+  float belt=exp(-pow((e-hb-.1)/.11,2.)); c+=mix(vec3(.165,.078,.080),vec3(.26,.125,.10),uW)*belt*(.35+.65*an)*mix(1.,.75,uW);
+  c=mix(c,vec3(.085,.115,.21)+uW*vec3(.22,.22,.24),smoothstep(hb+.08,hb-.05,e)*.5*(1.-su)*(1.-uW*.6));
+  float g=max(dot(d,uSunD),0.); c+=mix(vec3(1.3,.45,.16),vec3(1.6,.95,.5),uW)*(pow(g,6.)*.28+pow(g,48.)*.7)*smoothstep(-.06,.01,uE);
+  return c;
+}
+`;
+const MSKY = /* glsl */`
+uniform sampler2D tSky; uniform float uTime,uStars; uniform mat3 uRot; varying vec3 vDir;
+${DAWN}
+void main(){
+  vec3 d=normalize(vDir); vec3 c=dawn(d);
+  // перистые облака: высоко, поэтому загораются первыми
+  if(d.y>.005){ vec2 p=d.xz/(d.y+.11); p=mat2(.83,.56,-.56,.83)*p; vec2 q=p*vec2(.55,2.1)+vec2(uTime*.0022,0.); float w=fbm(q*1.3+3.); float f=fbm(q*vec2(2.1,5.)+w*2.6+7.)*.62+fbm(q*vec2(6.5,17.)+w*4.)*.38; float cov=smoothstep(.46,.72,fbm(p*.42+11.)); float a=smoothstep(.42,.86,f+cov*.28-.1)*cov*smoothstep(.02,.2,d.y)*.62;
+    float g=max(dot(normalize(vec3(d.x,0.,d.z)),normalize(vec3(uSunD.x,0.,uSunD.z)))*.5+.5,0.); vec3 k=mix(vec3(.62,.2,.2),vec3(1.18,.66,.5),uW)*(.55+.7*g); k=mix(vec3(.12,.13,.24),k,smoothstep(-.045,.0,uE)); c=mix(c,k,a); }
+  if(uStars>0.){ vec3 q=uRot*d; vec2 p=vec2(atan(q.z,q.x)/6.2831853+.5,asin(clamp(q.y,-1.,1.))/3.1415927+.5); vec3 st=pow(lin(textureGrad(tSky,p,vec2(.0019,0.),vec2(0.,.0036)).rgb)*2.7,vec3(1.35));
+    vec3 pp=q*110.,i=floor(pp),f=fract(pp)-.5; float r=h12(i.xy+i.z*37.7); vec3 o=vec3(h12(i.yz+3.1),h12(i.zx+7.7),h12(i.xy+i.z+1.3))-.5; st+=step(.9,r)*smoothstep(.09,0.,length(f-o*.7))*(.6+.4*sin(uTime*(1.5+r*4.)+r*99.))*(r-.88)*16.; c+=st*uStars*smoothstep(.02,.5,d.y); }
+  gl_FragColor=vec4(dith(film(c)),1.);
+}`;
+
+const MTN_FRAG = /* glsl */`
+uniform sampler2D tC,tG,tD; uniform vec3 uSun,uSunCol,uSky; uniform float uSunEl,uTime,uTop,uNear;
+varying vec3 vW; varying vec2 vUv;
+${DAWN}
+vec4 tri(vec3 p,vec3 w){ return texture2D(tD,p.zy)*w.x+texture2D(tD,p.xz+.37)*w.y+texture2D(tD,p.xy+.71)*w.z; }
+vec3 tn(vec3 p,vec3 w){ vec2 a=texture2D(tD,p.zy).ba*2.-1.,b=texture2D(tD,p.xz+.37).ba*2.-1.,c=texture2D(tD,p.xy+.71).ba*2.-1.; return vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z; }
+void main(){
+  vec3 V=vW-cameraPosition; float d=length(V); V/=d;
+  vec3 alb=lin(texture2D(tC,vUv).rgb); vec4 g=texture2D(tG,vUv);
+  vec3 n=vec3(g.r*2.-1.,0.,g.g*2.-1.); n.y=sqrt(max(.03,1.-n.x*n.x-n.z*n.z)); n=normalize(n); vec3 n0=n;
+  float snow=smoothstep(.2,.46,dot(alb,vec3(.3,.5,.2)));
+  #ifdef NEAR
+  if(d<14.){
+    vec3 w=n*n; w*=w; w/=w.x+w.y+w.z; float k1=exp(-d*.13),k2=exp(-d*.34),k3=exp(-d*2.2);
+    vec4 a=tri(vW*5.3,w),b=tri(vW*19.7,w); vec4 c3=k3>.03?tri(vW*83.,w):vec4(.5);
+    float r=1.-snow; alb*=max(.2,1.+r*((a.g-.5)*2.1*k1+(b.g-.5)*2.1*k2+(c3.g-.5)*1.4*k3)); alb*=1.+r*(a.r-.5)*.7*k1;
+    float wind=nz(vec2(vW.x*9.+vW.z*3.,vW.z*34.-vW.x*11.))+.5*nz(vec2(vW.x*31.,vW.z*95.));
+    // наклоны камня (b,a) раскладываем по трём проекциям
+    vec3 ga=tn(vW*5.3,w),gb=tn(vW*19.7,w),gc=k3>.03?tn(vW*83.,w):vec3(0.); vec3 dn=r*(ga*1.15*k1+gb*1.25*k2+gc*1.*k3)+snow*(ga*.10*k1+gb*.12*k2+vec3(wind-.75,0.,.35*(wind-.75))*.16*k2); dn-=n*dot(dn,n); n=normalize(n-dn); if(dot(n,n0)<.1) n=n0;
+  }
+  #endif
+  float hor=g.b*15.-3., ao=g.a;
+  float lit=smoothstep(-.32,.42,uSunEl-hor);
+  float dif=dot(n,uSun); dif=mix(max(dif,0.),max(dif*.9+.1,0.),snow);
+  // свет: прямое солнце, небо, отражение от освещённых снегов напротив
+  vec3 sky=uSky*ao*(.58+.42*n.y); vec3 opp=normalize(vec3(-uSun.x,.25,-uSun.z));
+  vec3 bounce=uSunCol*(.012+.05*uW)*ao*(max(dot(n,opp),0.)*.8+.35);
+  vec3 c=alb*(uSunCol*dif*lit+sky+bounce);
+  c+=snow*uSunCol*lit*pow(max(dot(n,normalize(uSun-V)),0.),18.)*.06;
+  // воздух: синева копится с расстоянием, в долинах гуще
+  float ym=.5*(cameraPosition.y+vW.y); vec3 tau=d*(vec3(.0075,.0155,.034)*exp(-ym*.125)+vec3(.0085)*exp(-max(ym-1.6,0.)*.85)); vec3 tr=exp(-tau);
+  vec3 air=dawn(normalize(vec3(V.x,.015,V.z)));
+  // облака в долинах: у самой кромки склон уже в тумане
+  float m=fbm(vW.xz*1.6+uTime*.004)*.2+fbm(vW.xz*6.)*.05; float k=smoothstep(uTop+.10,uTop-.16,vW.y+(vW.x*vW.x+vW.z*vW.z)*.0000785-m+.06);
+  vec3 cl=mix(uSky*1.25,uSunCol*.34+uSky,smoothstep(2.4,5.2,uSunEl)*.6); c=mix(c,cl,k*.92);
+  c=c*tr+air*(1.-tr);
+  gl_FragColor=vec4(dith(film(c)),1.);
+}`;
+
+// море облаков: луч идёт до бугристой поверхности и тает у склонов
+const SEA_VERT = /* glsl */`uniform float uTop; varying vec3 vW; void main(){ vec3 p=vec3(position.x+cameraPosition.x,0.,position.z+cameraPosition.z); p.y=uTop+.2-dot(p.xz,p.xz)*.0000785; vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
+const SEA_FRAG = /* glsl */`
+uniform sampler2D tLo; uniform vec3 uSun,uSunCol,uSky,uLo; uniform float uSunEl,uTime,uTop; varying vec3 vW;
+${DAWN}
+float ground(vec2 p){ vec2 u=(p-uLo.xy)/uLo.z+.5; return 2.2+1.4*texture2D(tLo,vec2(u.x,1.-u.y)).r; }
+float billow(vec2 p,int n){ float s=0.,a=.5; for(int i=0;i<OCT;i++){ if(i>=n)break; float v=nz(p); s+=a*(1.-abs(v*2.-1.)); p=p*2.07+vec2(13.7,5.1)+uTime*.01; a*=.5; } return s; }
+float topN(vec2 p,int n){ p+=vec2(uTime*.006,uTime*.0025); return (nz(p*.55)-.5)*.2+(billow(p*1.35,n)-.55)*.24; }
+float top(vec2 p){ return topN(p,OCT); }
+void main(){
+  vec3 V=vW-cameraPosition; float t=length(V); V/=t; vec3 o=cameraPosition; vec3 p=vW; float h=1.,s=0.; float far=t,mn=9.;
+  for(int i=0;i<STEPS;i++){ h=p.y+dot(p.xz,p.xz)*.0000785-uTop-topN(p.xz,3); if(h<.004)break; if(s>0.) mn=min(mn,p.y+dot(p.xz,p.xz)*.0000785-ground(p.xz)); float st=h/(-V.y+.42)+.0012*far; p+=V*st; s+=st; if(s>9.)break; }
+  float y=p.y+dot(p.xz,p.xz)*.0000785, gr=ground(p.xz); float a=smoothstep(.0,.2,uTop+top(p.xz)-gr)*smoothstep(1.,.2,h*3.); float dd=length(p-o);
+  a*=smoothstep(.0,.15,mn); if(a<.004) discard;
+  float e=.02+dd*.0035; float h0=top(p.xz); vec3 n=normalize(vec3(h0-top(p.xz+vec2(e,0.)),e*1.1,h0-top(p.xz+vec2(0.,e))));
+  // собственная тень: соседние бугры в сторону солнца
+  vec2 sd=normalize(uSun.xz); float tn=max(uSun.y,.06); float sh=0.; for(int i=1;i<4;i++){ float q=float(i*i)*.09; sh=max(sh,(top(p.xz+sd*q)-h0)/q-tn); } sh=exp(-max(sh,0.)*7.);
+  float lit=smoothstep(1.2,5.,uSunEl)*sh; float dif=max(dot(n,uSun)*.75+.25,0.);
+  float cv=smoothstep(-.14,.12,h0); vec3 c=uSky*(1.35+.9*cv)*(.75+.25*n.y)+uSunCol*(dif*lit*.5+.035*uW);
+  float ym=.5*(o.y+y); vec3 tr=exp(-dd*(vec3(.0075,.0155,.034)*exp(-ym*.125)+vec3(.0085)*exp(-max(ym-1.6,0.)*.85))); vec3 air=dawn(normalize(vec3(V.x,.015,V.z))); c=c*tr+air*(1.-tr);
+  a*=smoothstep(60.,30.,dd)*.97; vec3 f=dith(film(c)); gl_FragColor=vec4(f*a,a);
+}`;
+
 /* ================================================================== ГОРЫ */
 async function mountains() {
-  const az = 75 * D2R, sun = [Math.sin(az), .1, -Math.cos(az)];
-  const sh = terrainUniforms({ sun, sunCol: [5, 2.1, 1.1], sky: [.2, .26, .5], ground: [.05, .03, .05], fog: [.3, .3, .47], fogSun: [1.25, .62, .42], sunEl: 0, fogD: .022, fogH: .42, fogY: 1.8, exp: 1, mist: .95, mistTop: 2.5, detail: 1, sat: .85 });
-  const [a, b, mw] = await Promise.all([patch('elb', sh), patch('elbfar', sh, { inner: 26 }), tex(sized('sky.webp'), { repeat: true })]);
-  const sc = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, .01, 260);
-  const sk = sky({ zen: [.05, .1, .3], hor: [.62, .42, .48], sunC: [1.6, .75, .4], sun, fog: [.3, .3, .47], stars: .5, exp: 1, glow: 1.2 }, mw); sc.add(sk, a, b);
-  // позёмка
-  const n = low ? 260 : 620;
-  const sn = sprites(n, { aS: rnd(n, 4, () => [R(), R(), R(), R()]) }, /* glsl */`uniform float uTime,uK; attribute vec4 aS; varying vec2 vU; varying float vA; void main(){ vU=position.xy; vec3 p=aS.xyz*2.-1.; vec3 b=vec3(.5,.28,.5); vec3 q=p*b+vec3(uTime*.045*(1.+aS.w),-uTime*.006,uTime*.02+sin(uTime+aS.w*30.)*.005); q=mod(q-cameraPosition+b,b*2.)-b; vec4 m=viewMatrix*vec4(cameraPosition+q,1.); float d=length(q); m.xy+=position.xy*(.0007+.0012*aS.w)*vec2(1.7,1.); vA=smoothstep(.5,.15,d)*smoothstep(.015,.06,d)*uK; gl_Position=projectionMatrix*m; }`,
-    /* glsl */`varying vec2 vU; varying float vA; uniform vec3 uC; void main(){ float a=exp(-dot(vU,vU)*3.5)*vA; gl_FragColor=vec4(uC*a,a*.6); }`, { uK: { value: 0 }, uC: { value: V(1, .8, .75) } });
+  const az = 100 * D2R, f = v => ({ value: v }), s = low ? '-s' : '', TOP = 2.86;
+  const sh = { uNoise: f(noiseTex), uSun: f(V(0, 1, 0)), uSunD: f(V(0, 1, 0)), uSunCol: f(V(1, 1, 1)), uSky: f(V(.1, .2, .3)), uSunEl: f(0), uTime: f(0), uTop: f(TOP), uW: f(0), uE: f(0), tD: f(null) };
+  const hMid = [-8.9, 9.5, -5.0, 13.4], hFar = [-34, 34, -32, 37];
+  const part = async (name, hole) => {
+    const [g, c] = [await reliefGeo(name + '-m' + (name === 'mtn' ? s : '') + '.bin', REL[name], hole), await tex(name + '-c' + s + '.webp')];
+    const G = await pack(['nx', 'nz', 'hor', 'ao'].map(k => name + '-' + k + s + '.webp'));
+    const m = new T.Mesh(g, new T.ShaderMaterial({ defines: name === 'mtn' ? { NEAR: 1 } : {}, vertexShader: TERRAIN_VERT, fragmentShader: FRAG + MTN_FRAG, uniforms: Object.assign({}, sh, { tC: f(c), tG: f(G) }) })); m.frustumCulled = false; return m;
+  };
+  sh.tD.value = await pack(['rock-h.webp', 'rock-c.webp', 'rock-x.webp', 'rock-y.webp'], true);
+  const a = await part('mtn'), b = await part('mid', hMid), c = await part('far', hFar), [mw, lo] = await Promise.all([tex(sized('sky.webp'), { repeat: true }), tex('lo.webp')]);
+  const sc = new T.Scene(), cam = new T.PerspectiveCamera(33, 1, .02, 260);
+  const sk = full(MSKY, { tSky: f(mw), uStars: f(0), uRot: f(new T.Matrix3()), uTime: sh.uTime, uSunD: sh.uSunD, uW: sh.uW, uE: sh.uE });
+  const sea = new T.Mesh(rings(72, 40, .3, 1.155), new T.ShaderMaterial({ defines: { STEPS: low ? 12 : 20, OCT: low ? 4 : 5 }, vertexShader: SEA_VERT, fragmentShader: FRAG + SEA_FRAG, uniforms: Object.assign({}, sh, { tLo: f(lo), uLo: f(V(REL.mid.cx, REL.mid.cz, REL.mid.km)) }), transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor })); sea.frustumCulled = false; sea.renderOrder = 4;
+  sc.add(sk, a, b, c, sea);
+  // позёмка у камеры
+  const n = low ? 200 : 460;
+  const sn = sprites(n, { aS: rnd(n, 4, () => [R(), R(), R(), R()]) }, /* glsl */`uniform float uTime,uK; attribute vec4 aS; varying vec2 vU; varying float vA; void main(){ vU=position.xy; vec3 p=aS.xyz*2.-1.; vec3 b=vec3(.5,.28,.5); vec3 q=p*b+vec3(-uTime*.045*(1.+aS.w),-uTime*.006,uTime*.02+sin(uTime+aS.w*30.)*.005); q=mod(q-cameraPosition+b,b*2.)-b; vec4 m=viewMatrix*vec4(cameraPosition+q,1.); float d=length(q); m.xy+=position.xy*(.00035+.0007*aS.w)*vec2(1.7,1.); vA=smoothstep(.5,.15,d)*smoothstep(.03,.09,d)*uK; gl_Position=projectionMatrix*m; }`,
+    /* glsl */`varying vec2 vU; varying float vA; uniform vec3 uC; void main(){ float a=exp(-dot(vU,vU)*3.5)*vA; gl_FragColor=vec4(uC*a,a*.6); }`, { uK: { value: 0 }, uC: { value: V(1, .82, .76) } });
   sc.add(sn);
-  const go = route([[11.5, 4.6, 9.5], [7.2, 3.75, 7.6], [4.3, 3.6, 6], [2.6, 4.0, 3.9], [1.7, 4.7, 1.6], [1.35, 5.3, -.6], [1.0, 5.75, -2]], [[-2, 4.6, 1], [-1.5, 4.6, -1], [-1, 4.7, -3], [-.9, 4.95, -4.2], [-1, 5.1, -4.6], [-1.1, 5.3, -4.8], [-1.6, 5.35, -5.2]]);
+  const go = route([[5.35,4.98,13.6],[4.95,4.9,12.6],[4.35,4.77,11.1],[3.5,4.6,9.2],[2.95,4.55,8.2],[2.6,4.57,7.2],[2.4,4.62,6.5]], [[-1.1,6.6,-4.6],[-1.15,6.75,-4.6],[-1.2,6.2,-4.6],[-1.2,4.95,-4.6],[-1.15,4.52,-4.6],[-1.1,4.54,-4.6],[-1.1,4.6,-4.6]]);
   return {
+    // упрощение на ходу, если устройство не успевает
+    lite() { const d = sea.material.defines; d.STEPS = 8; d.OCT = 3; sea.material.needsUpdate = true; delete a.material.defines.NEAR; a.material.needsUpdate = true; sn.visible = false; },
     scene: sc, camera: cam, height: p => mix(6200, 5642, smooth(0, 1, p)),
     update(t, p, ptr, asp) {
-      sh.uTime.value = t; const su = sk.material.uniforms; su.uTime.value = t;
+      sh.uTime.value = t;
       // солнце встаёт вместе с прокруткой: свет спускается с вершин в долины
-      const e = mix(-1.9, 5.2, Math.pow(clamp(p * 1.05), 1.3)), w = smooth(-1.5, 6.5, e);
-      sh.uSunEl.value = e + .35; sh.uSun.value.set(Math.sin(az), Math.tan(Math.max(e, 2.2) * D2R), -Math.cos(az)).normalize();
-      sh.uSunCol.value.set(mix(5.2, 4.4, w), mix(1.25, 2.3, w), mix(.85, 1.15, w)); sh.uSky.value.set(mix(.09, .15, w), mix(.12, .22, w), mix(.29, .46, w));
-      sh.uFog.value.set(mix(.12, .42, w), mix(.12, .34, w), mix(.26, .48, w)); sh.uFogSun.value.set(mix(.7, 1.5, w), mix(.28, .9, w), mix(.26, .6, w));
-      su.uSun.value.set(Math.sin(az), Math.tan(e * D2R), -Math.cos(az)).normalize(); su.uZen.value.set(mix(.012, .035, w), mix(.022, .11, w), mix(.09, .36, w)); su.uHor.value.set(mix(.34, .95, w), mix(.17, .5, w), mix(.26, .42, w)); su.uFogC.value.copy(sh.uFog.value); su.uStars.value = .9 * (1 - smooth(-1.5, 1.5, e)); su.uDisc.value = smooth(-.6, .6, e);
-      sn.material.uniforms.uTime.value = t; sn.material.uniforms.uK.value = smooth(.45, .9, p) * .8; sh.uMistTop.value = mix(2.75, 2.35, p);
-      go(cam, p); const gr = a.ground(cam.position.x, cam.position.z); cam.position.y = Math.max(cam.position.y, gr + .16); cam.fov = asp < .85 ? 66 : 52;
+      const e = mix(-1.7, 3.9, Math.pow(clamp(p * 1.04), 1.1)), w = smooth(-1.2, 6, e), el = Math.max(e, 1.6) * D2R;
+      sh.uSunEl.value = e; sh.uE.value = e * D2R; sh.uW.value = w; sh.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); sh.uSunD.value.set(Math.sin(az) * Math.cos(e * D2R), Math.sin(e * D2R), -Math.cos(az) * Math.cos(e * D2R));
+      sh.uSunCol.value.set(mix(3.1, 2.95, w), mix(.80, 1.36, w), mix(.44, .74, w)); sh.uSky.value.set(mix(.052, .098, w), mix(.085, .158, w), mix(.175, .30, w));
+      sk.material.uniforms.uStars.value = .8 * (1 - smooth(-1.6, .6, e));
+      sn.material.uniforms.uTime.value = t; sn.material.uniforms.uK.value = smooth(.35, .8, p) * .55;
+      go(cam, p); cam.position.x += Math.sin(t * .21) * .004; cam.position.y += Math.sin(t * .33) * .003; cam.fov = asp < .85 ? 52 : (asp < 1.4 ? 38 : 33) + 7 * (1 - smooth(.2, .62, p));
     }
   };
 }
@@ -491,16 +655,16 @@ void main(){ vec3 V=vW-cameraPosition; float d=length(V); V/=d; vec2 p=(vW.xz-ve
 /* ================================================================== управление */
 const MAKE = { space, aurora, stars, mountains, geysers, baikal };
 const ORDER = ['space', 'aurora', 'stars', 'mountains', 'geysers', 'baikal'];
-const slot = {}; let cur = null, want = null, pSm = 0, veil, ptr = { x: 0, y: 0, tx: 0, ty: 0 }, running = false, paused = false, ratio = 1, maxRatio = 1, last = 0, slow = 0, fast = 0, W = 1, H = 1, api;
+const slot = {}; let cur = null, want = null, pSm = 0, veil, ptr = { x: 0, y: 0, tx: 0, ty: 0 }, running = false, paused = false, lite = false, crawl = 0, minRatio = .7, onslow = null, ratio = 1, maxRatio = 1, last = 0, slow = 0, fast = 0, W = 1, H = 1, api;
 
 function load(name) {
   if (!slot[name]) {
     const s = slot[name] = { state: 'loading' };
-    s.promise = MAKE[name]().then(o => { if (s.dead) return drop(o); s.o = o; o.camera.aspect = W / H; s.state = 'ready'; renderer.compile(o.scene, o.camera); }).catch(e => { s.state = 'failed'; console.warn('Сцена не загрузилась:', name, e); });
+    s.promise = MAKE[name]().then(o => { if (s.dead) return drop(o); s.o = o; o.camera.aspect = W / H; if (lite && o.lite) o.lite(); s.state = 'ready'; renderer.compile(o.scene, o.camera); }).catch(e => { s.state = 'failed'; console.warn('Сцена не загрузилась:', name, e); });
   }
   return slot[name].promise;
 }
-function drop(o) { o.scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { for (const k in m.material.uniforms) { const v = m.material.uniforms[k].value; if (v && v.isTexture && v !== noiseTex) v.dispose(); } m.material.dispose(); } }); }
+function drop(o) { o.scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { for (const k in m.material.uniforms) { const v = m.material.uniforms[k].value; if (v && v.isTexture && v !== noiseTex) (v.userData.rt || v).dispose(); } m.material.dispose(); } }); }
 function free(name) { const s = slot[name]; if (!s) return; s.dead = true; if (s.o) drop(s.o); delete slot[name]; }
 
 function size() {
@@ -509,12 +673,16 @@ function size() {
 }
 function frame(now) {
   if (!running) return; requestAnimationFrame(frame);
-  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const raw = (now - last) / 1000, dt = Math.min(.1, raw); last = now;
   if (paused || !want) return;
   draw(now / 1000, dt);
   // подстраиваем чёткость под мощность устройства
-  if (dt > .026) { slow++; fast = 0; } else { fast++; if (fast > 40) slow = 0; }
-  if (slow > 14 && ratio > .7) { ratio = Math.max(.7, ratio * .84); slow = 0; size(); }
+  if (dt > .026) { if (raw < 1.5) slow += raw > .25 ? 4 : raw > .1 ? 3 : 1; fast = 0; } else { fast++; if (fast > 40) slow = 0; }
+  if (slow > 14 && ratio > minRatio) { ratio = Math.max(minRatio, ratio * .84); slow = 0; size(); }
+  // всё ещё тяжело — упрощаем сцены, а если и это не помогло, страница переходит на фотографии
+  else if (slow > 70 && !lite) { lite = true; minRatio = .5; slow = 0; for (const k in slot) if (slot[k].o && slot[k].o.lite) slot[k].o.lite(); }
+  if (lite && ratio <= minRatio && raw > .08 && raw < 1.5) crawl += raw; else if (raw < .06) crawl = Math.max(0, crawl - raw * 2);
+  if (crawl > 8 && onslow) { const f = onslow; onslow = null; running = false; f(); }
 }
 function draw(t, dt) {
   const s = slot[want.name]; if (!s || s.state !== 'ready') { if (!s) load(want.name); api.onstate && api.onstate(false); return; }
@@ -529,7 +697,7 @@ function draw(t, dt) {
 }
 
 export function create(canvas, opt = {}) {
-  low = !!opt.low;
+  low = !!opt.low; onslow = opt.onslow || null;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance', alpha: false }); } catch (e) { return null; }
   if (!renderer.capabilities.isWebGL2 && renderer.capabilities.isWebGL2 !== undefined) return null;
   if (typeof DecompressionStream === 'undefined') return null;
