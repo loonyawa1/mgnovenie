@@ -1,128 +1,52 @@
-// Собирает index.html из _src/content.mjs.  Запуск из корня репозитория: node _src/build.mjs
+// Собирает index.html из _src/content.mjs.  Запуск из папки сайта: node _src/build.mjs
+// node _src/build.mjs --serve  — собрать и открыть локально (http://127.0.0.1:8080)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chapters, research, sources } from './content.mjs';
+import { site, chapters, research, sources } from './content.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const credits = JSON.parse(fs.readFileSync(path.join(root, 'assets/img/credits.json'), 'utf8'));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const rich = s => esc(s).replace(/&lt;(\/?)em&gt;/g, '<$1em>');          // в текстах разрешён только <em>
+const plain = s => String(s).replace(/<\/?em>/g, '');
+const split = w => [...w].map((ch, i) => `<span class="ch" style="--i:${i}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
+const stamp = f => { try { return '?' + Math.round(fs.statSync(path.join(root, f)).mtimeMs).toString(36); } catch { return ''; } };
 
-// детерминированный «случай», чтобы хребты и трещины не менялись от сборки к сборке
-function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-
-function img(id, alt, { cls = '', sizes = '(max-width: 800px) 100vw, 50vw', eager = false, lb = true } = {}) {
-  const r = credits[id]?.ratio || 1.5;
-  return `<img class="${cls}" src="assets/img/${id}-s.webp" srcset="assets/img/${id}-s.webp 800w, assets/img/${id}.webp 1800w" sizes="${sizes}" alt="${esc(alt)}" width="1800" height="${Math.round(1800 / r)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${lb ? ` data-lb="${id}"` : ''}>`;
-}
-
-function ridge(seed, base, amp, rough, w = 1600, h = 900) {
-  const R = rng(seed);
-  let pts = [[0, base + (R() - .5) * amp], [w, base + (R() - .5) * amp]];
-  let a = amp;
-  for (let k = 0; k < 7; k++) {
-    const next = [];
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
-      next.push(pts[i], [(x1 + x2) / 2, (y1 + y2) / 2 + (R() - .5) * a]);
-    }
-    next.push(pts[pts.length - 1]);
-    pts = next; a *= rough;
-  }
-  return `M0 ${h} ` + pts.map(([x, y]) => `L${x.toFixed(0)} ${y.toFixed(0)}`).join(' ') + ` L${w} ${h}Z`;
-}
-
-function cracks(seed) {
-  const R = rng(seed); const out = [];
-  function branch(x, y, ang, len, depth) {
-    let d = `M${x.toFixed(0)} ${y.toFixed(0)}`;
-    const steps = 6 + Math.floor(R() * 6);
-    for (let i = 0; i < steps; i++) {
-      ang += (R() - .5) * .9; const l = len / steps;
-      x += Math.cos(ang) * l; y += Math.sin(ang) * l;
-      d += ` L${x.toFixed(0)} ${y.toFixed(0)}`;
-      if (depth < 2 && R() < .22) branch(x, y, ang + (R() < .5 ? -1 : 1) * (.6 + R() * .7), len * .45, depth + 1);
-    }
-    out.push({ d, w: depth === 0 ? 2.2 : depth === 1 ? 1.3 : .8 });
-  }
-  for (let i = 0; i < 5; i++) branch(800 + (R() - .5) * 200, 450 + (R() - .5) * 160, R() * Math.PI * 2, 700 + R() * 400, 0);
-  return out;
+function img(id, alt, { cls = '', sizes = '(max-width: 900px) 92vw, 50vw', lb = true } = {}) {
+  const c = credits[id]; if (!c) throw new Error('Нет картинки ' + id + ' в assets/img/credits.json');
+  const w = c.w2 || 1800, s = c.w1 || 800;
+  return `<img${cls ? ` class="${cls}"` : ''} src="assets/img/${id}-s.webp" srcset="assets/img/${id}-s.webp ${s}w, assets/img/${id}.webp ${w}w" sizes="${sizes}" alt="${esc(alt)}" width="${w}" height="${Math.round(w / c.ratio)}" loading="lazy" decoding="async"${lb ? ` data-lb="${id}"` : ''}>`;
 }
 
 function postmark(city, date, id) {
   return `<svg class="postmark" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="pm-${id}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" /><circle cx="60" cy="60" r="34" /><text><textPath href="#pm-${id}">${esc(city.toUpperCase())} · ${esc(date.toUpperCase())} ·</textPath></text><text class="pm-c" x="60" y="66" text-anchor="middle">${esc(date.split(' ')[0])}</text></svg>`;
 }
 
-function splitWord(word) { return [...word].map(ch => `<span class="ch">${ch}</span>`).join(''); }
-
-/* ---------------- открывающие сцены глав ---------------- */
-const openers = {
-  mountains(c) {
-    const layers = [[11, 330, 460, .56], [23, 420, 400, .55], [37, 520, 330, .54], [41, 610, 260, .52], [53, 700, 190, .5], [67, 800, 120, .48]];
-    // верх хребта подсвечен зарёй, низ уходит в тень
-    const fills = [['#f0b49a', '#6b4a68'], ['#d68b8c', '#553b5c'], ['#a86a7e', '#3f2d4c'], ['#6e4865', '#2c2139'], ['#3a2a45', '#1e1729'], ['#1c1626', '#17131f']];
-    const svg = i => `<svg class="mt-layer mt-l${i}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="mtg${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${layers[i][1] - layers[i][2] * .55}" x2="0" y2="${layers[i][1] + 160}"><stop offset="0" stop-color="${fills[i][0]}"/><stop offset="1" stop-color="${fills[i][1]}"/></linearGradient></defs><path d="${ridge(...layers[i])}" fill="url(#mtg${i})"/></svg>`;
-    return `<div class="mt-sky"></div><div class="mt-stars"></div><div class="mt-sun"></div>
-      ${svg(0)}${svg(1)}${svg(2)}
-      ${title(c)}
-      ${svg(3)}${svg(4)}<div class="mt-mist"></div>${svg(5)}`;
-  },
-  geysers(c) {
-    return `<div class="op-photo">${img('g-open', 'Пар над Долиной гейзеров', { sizes: '100vw', lb: false })}</div>
-      <canvas class="steam" aria-hidden="true"></canvas><div class="gy-glow"></div>${title(c)}`;
-  },
-  stars(c) {
-    return `<div class="op-photo st-photo">${img('s-open', 'Ночное небо с метеором', { sizes: '100vw', lb: false })}</div>
-      <canvas class="sky" aria-hidden="true"></canvas>${title(c)}
-      <div class="st-meter mono"><span>метеоров в час:</span><span class="st-num">0</span></div>
-      <p class="st-hint mono">нажмите на небо — загадайте желание</p>`;
-  },
-  aurora(c) {
-    return `<canvas class="aurora" aria-hidden="true"></canvas>
-      <svg class="au-hills" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${ridge(91, 760, 140, .5)}"/><path class="au-h2" d="${ridge(97, 830, 70, .55)}"/></svg>
-      ${title(c)}`;
-  },
-  baikal(c) {
-    const cr = cracks(7).map(k => `<path d="${k.d}" stroke-width="${k.w}" pathLength="1"/>`).join('');
-    const R = rng(5); let bubbles = '';
-    for (let col = 0; col < 9; col++) {
-      const x = 4 + R() * 92, top = 10 + R() * 50, n = 5 + Math.floor(R() * 7), sp = (.3 + R() * 1.2).toFixed(2);
-      let b = ''; for (let i = 0; i < n; i++) { const s = (6 + R() * 16).toFixed(0); b += `<i style="width:${s}px;height:${s}px"></i>`; }
-      bubbles += `<div class="bk-col" data-speed="${sp}" style="left:${x.toFixed(1)}%;top:${top.toFixed(1)}%">${b}</div>`;
-    }
-    return `<div class="op-photo">${img('b-open', 'Трещины в прозрачном льду Байкала', { sizes: '100vw', lb: false })}</div>
-      <div class="bk-tint"></div><div class="bk-bubbles">${bubbles}</div>
-      <svg class="bk-cracks" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cr}</svg>
-      ${title(c)}`;
-  },
-};
-
-function title(c) {
-  return `<div class="op-title">
-        <p class="op-num mono"><span>${c.num}</span> / 05 · ${esc(c.phenomenon)}</p>
-        <h2 class="op-h" aria-label="${esc(c.name)}">${splitWord(c.name)}</h2>
-        <p class="op-place">${esc(c.place)}</p>
-        <p class="op-meta mono">${esc(c.coords)} &nbsp;·&nbsp; сезон: ${esc(c.season)}</p>
-      </div>`;
-}
-
-/* ---------------- глава ---------------- */
+/* ---------------- глава: пролёт + два письма ---------------- */
 function chapter(c) {
   const parts = c.letters.map((L, i) => {
     const photo = i === 0 ? c.hero.photo : c.hero.photo2;
-    const cap = i === 0 ? `${c.hero.name}, ${c.hero.about}` : `${c.hero.name}: «${c.letters[i].date.split(',')[0]}»`;
+    const cap = i === 0 ? `${c.hero.name}, ${c.hero.about}` : L.date;
     const note = c.notes[i];
     const gal = c.gallery.slice(i * 3, i * 3 + 3);
+    const cmp = i === 0 && c.compare ? `
+        <div class="cmp" aria-label="${esc(c.compare.label)}">
+          ${img(c.compare.photo, c.compare.camera, { sizes: '(max-width: 900px) 92vw, 34vw', lb: false })}
+          ${img(c.compare.photo, c.compare.eye, { cls: 'cmp-eye', sizes: '(max-width: 900px) 92vw, 34vw', lb: false })}
+          <span class="c1 mono">${esc(c.compare.eye)}</span><span class="c2 mono">${esc(c.compare.camera)}</span><i aria-hidden="true">‹›</i>
+          <input type="range" min="4" max="96" value="52" aria-label="${esc(c.compare.label)}">
+        </div>` : '';
     return `
     <div class="story${i ? ' story--flip' : ''}">
-      <figure class="portrait" data-cursor="смотреть">
-        <div class="portrait-frame">${img(photo, cap, { sizes: '(max-width: 800px) 90vw, 40vw' })}</div>
+      <figure class="portrait">
+        <div class="portrait-frame"><div class="pf-in">${img(photo, cap, { sizes: '(max-width: 900px) 92vw, 40vw' })}</div></div>
         <figcaption class="hand">${esc(cap)}</figcaption>
       </figure>
       <article class="letter">
         <div class="letter-top">
           <span class="letter-date mono">${esc(L.date)}</span>
-          <span class="stamp">${img(c.stamp, '', { sizes: '120px', lb: false })}</span>
+          <span class="stamp">${img(c.stamp, '', { sizes: '90px', lb: false })}</span>
           ${postmark(c.envelope.city, L.date.split(', ')[1] || '', c.key + i)}
         </div>
         <p class="greet hand">${esc(L.greet)}</p>
@@ -132,12 +56,12 @@ function chapter(c) {
     </div>
     <div class="gal${i ? ' gal--flip' : ''}">
       <div class="gal-imgs">
-        ${gal.map(([id, alt], k) => `<figure class="gi gi${k}" data-cursor="смотреть"><div class="gi-in">${img(id, alt, { sizes: '(max-width: 800px) 90vw, 30vw' })}</div><figcaption class="mono">${esc(alt)}</figcaption></figure>`).join('\n        ')}
+        ${gal.map(([id, alt], k) => `<figure class="gi gi${k}"><div class="gi-in">${img(id, alt, { sizes: '(max-width: 900px) 92vw, 34vw' })}</div><figcaption class="mono">${esc(alt)}</figcaption></figure>`).join('\n        ')}
       </div>
       <aside class="note">
         <p class="note-kind mono">${esc(note.kind)}</p>
         <h4 class="note-h">${esc(note.title)}</h4>
-        <p class="note-t">${esc(note.text)}</p>
+        <p class="note-t">${esc(note.text)}</p>${cmp}
         <div class="note-fact"><b>${esc(note.fact[0])}</b><span>${esc(note.fact[1])}</span></div>
       </aside>
     </div>`;
@@ -148,7 +72,15 @@ function chapter(c) {
 <section class="chapter ch--${c.key}" id="ch-${c.key}" data-chapter="${c.num} — ${esc(c.name)}" data-key="${c.key}">
   <div class="op op--${c.key}">
     <div class="op-sticky">
-      ${openers[c.key](c)}
+      <div class="op-photo">${img(c.gallery[0][0], '', { sizes: '100vw', lb: false })}</div>
+      <div class="op-title">
+        <p class="op-num mono"><span>${c.num}</span> / 0${chapters.length} · ${esc(c.phenomenon)}</p>
+        <h2 class="op-h" aria-label="${esc(c.name)}">${split(c.name)}</h2>
+        <p class="op-place">${esc(c.place)}</p>
+        <p class="op-meta mono"><span>${esc(c.coords)}</span><i> &nbsp;·&nbsp; </i><span>сезон: ${esc(c.season)}</span></p>
+      </div>
+      <p class="op-beat">${esc(c.beat)}</p>
+      ${c.hint ? `<p class="op-hint mono">${esc(c.hint)}</p>` : ''}
     </div>
   </div>
   <div class="ch-body">
@@ -160,49 +92,36 @@ ${parts}
 </section>`;
 }
 
-/* ---------------- сборка страницы ---------------- */
-const heroImgs = [['a-open', 'Северное сияние', 'Сияние · Териберка'], ['b-g7', 'Прозрачный лёд Байкала', 'Лёд · Байкал'],
-  ['s-g2', 'Млечный Путь и метеор', 'Звездопад · Алтай'], ['m-g4', 'Горы в альпийском зареве', 'Зарево · Кавказ'], ['g-g1', 'Долина гейзеров', 'Гейзеры · Камчатка']];
-
+/* ---------------- остальные блоки ---------------- */
 const envelopes = chapters.map((c, i) => `
-      <a class="env env--${c.key}" href="#ch-${c.key}" style="--i:${i}" data-cursor="читать">
+      <a class="env env--${c.key}" href="#ch-${c.key}"><span class="env-in">
         <span class="env-back"></span>
         <span class="env-paper"></span>
         <span class="env-front"></span>
         <span class="env-flap"></span>
-        <span class="env-stamp">${img(c.stamp, '', { sizes: '120px', lb: false })}</span>
+        <span class="env-stamp">${img(c.stamp, '', { sizes: '90px', lb: false })}</span>
         ${postmark(c.envelope.city, c.letters[0].date.split(', ')[1], 'env' + i)}
         <span class="env-to hand">Кому: ${esc(c.envelope.to)}</span>
         <span class="env-from mono">${c.num} · ${esc(c.name)} · от: ${esc(c.envelope.from)}</span>
-      </a>`).join('');
+      </span></a>`).join('');
 
-const zp = [['b-g7', 'Прозрачный лёд'], ['a-g7', 'Сияние'], ['m-g5', 'Горное зарево'], ['g-g4', 'Фумаролы'], ['s-g6', 'Звёздное небо'], ['b-g3', 'Бирюзовая льдина'], ['a-g4', 'Лучи сияния']];
-const allGallery = chapters.flatMap(c => c.gallery.map(g => [...g, c.name]));
-const rowA = allGallery.filter((_, i) => i % 2 === 0), rowB = allGallery.filter((_, i) => i % 2 === 1);
-const mqRow = (row, cls) => {
-  const items = row.map(([id, alt, ch]) => `<figure class="mq-i" data-cursor="смотреть">${img(id, alt, { sizes: '420px' })}<figcaption class="mono">${esc(ch)} · ${esc(alt)}</figcaption></figure>`).join('');
-  return `<div class="mq-row ${cls}"><div class="mq-track">${items}${items.replace(/data-lb="[^"]+"/g, m => m + ' aria-hidden="true"')}</div></div>`;
-};
+// полёт сквозь фотографии: сдвиг от центра (в % экрана) и ширина
+const spots = [[-27, -10, 46], [27, 12, 44], [-25, 16, 42], [26, -16, 46], [-30, 2, 42], [30, 5, 42], [-22, -20, 44], [24, 20, 46], [-28, 14, 44], [28, -8, 44], [-24, -14, 46], [26, 15, 42], [-30, -4, 44], [28, -16, 42], [-24, 18, 44]];
+const flyList = site.flight.map(([id, alt], i) => { const [x, y, w] = spots[i % spots.length]; const r = credits[id].ratio; return `<figure class="fly-i" data-x="${i === site.flight.length - 1 ? 0 : x}" data-y="${i === site.flight.length - 1 ? 0 : y}" style="--w:${i === site.flight.length - 1 ? `min(88vw,calc(80vh * ${r}))` : `max(${Math.round(w * Math.min(1, r / 1.1))}vw,${Math.round(280 * Math.min(1, r / 1.1))}px)`};--r:${r}">${img(id, alt, { sizes: '(max-width: 900px) 90vw, 70vw' })}<figcaption class="mono">${esc(alt)}</figcaption></figure>`; }).join('\n      ');
 
-const seasons = [
-  ['mountains', 'Альпийское зарево, Эльбрус', [[6, 10]]],
-  ['geysers', 'Долина гейзеров, Камчатка', [[6, 10]]],
-  ['stars', 'Персеиды, пик 12–13 августа', [[7.55, 8.8]], 8.4],
-  ['aurora', 'Северное сияние, Кольский полуостров', [[1, 4], [9, 13]]],
-  ['baikal', 'Прозрачный лёд, Байкал', [[2.5, 3.5]]],
-];
 const months = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const pct = v => (v / 12 * 100).toFixed(2) + '%';
 const cal = `<div class="cal" role="table" aria-label="Сезоны явлений по месяцам">
       <div class="cal-row cal-head" role="row"><span role="columnheader"></span><div class="cal-track">${months.map(m => `<span class="mono">${m}</span>`).join('')}</div></div>
-      ${seasons.map(([k, label, segs, peak]) => `<div class="cal-row" role="row"><span class="cal-l" role="rowheader">${esc(label)}</span><div class="cal-track">${segs.map(([a, b]) => `<i class="cal-bar cal--${k}" style="--a:${((a - 1) / 12 * 100).toFixed(2)}%;--b:${((b - a) / 12 * 100).toFixed(2)}%"></i>`).join('')}${peak ? `<b class="cal-peak" style="--a:${((peak - 1) / 12 * 100).toFixed(2)}%"></b>` : ''}</div></div>`).join('\n      ')}
+      ${site.seasons.map(([k, label, segs, peak]) => `<div class="cal-row" role="row"><span class="cal-l" role="rowheader">${esc(label)}</span><div class="cal-track">${segs.map(([a, b]) => `<i class="cal-bar cal--${k}" style="--a:${pct(a - 1)};--b:${pct(b - a)}"></i>`).join('')}${peak ? `<b class="cal-peak" style="--a:${pct(peak - 1)}"></b>` : ''}</div></div>`).join('\n      ')}
     </div>`;
 
-const creditOrder = Object.keys(credits);
-const creditList = creditOrder.map(id => {
-  const c = credits[id];
-  const name = c.title.replace(/\.(jpe?g|png|webp)$/i, '').replace(/_/g, ' ');
+const creditList = Object.keys(credits).map(id => {
+  const c = credits[id], name = c.title.replace(/\.(jpe?g|png|webp|tiff?)$/i, '').replace(/_/g, ' ');
   return `<li><a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(name)}</a> — ${esc(c.artist || 'автор не указан')}, ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license)}</li>`;
 }).join('\n        ');
+
+const nav = [['#why', 'Исследование'], ...chapters.map(c => ['#ch-' + c.key, c.num + ' ' + c.name]), ['#dive', 'Подо льдом'], ['#gallery', 'Галерея'], ['#outro', 'Вывод']];
 
 const html = `<!doctype html>
 <html lang="ru">
@@ -210,66 +129,59 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ради мгновения — туризм ради природных явлений</title>
-<meta name="description" content="Лонгрид о том, почему люди едут на край страны ради нескольких минут: альпийское зарево, гейзеры Камчатки, Персеиды, северное сияние и прозрачный лёд Байкала. Пять писем и исследования о трепете.">
+<meta name="description" content="Лонгрид-полёт: с орбиты, сквозь северное сияние и звездопад, к рассвету на Эльбрусе, гейзерам Камчатки и прозрачному льду Байкала. Пять писем и исследования о том, зачем мы едем за трепетом.">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Ради мгновения">
-<meta property="og:description" content="Почему люди едут на край страны ради нескольких минут. Пять явлений, пять писем.">
-<meta property="og:image" content="https://loonyawa1.github.io/mgnovenie/assets/img/og.jpg">
+<meta property="og:description" content="С орбиты — к северному сиянию, звездопаду, Эльбрусу, гейзерам и льду Байкала. Пять явлений, пять писем.">
+<meta property="og:image" content="https://loonyawa1.github.io/mgnovenie/assets/img/og.jpg${stamp('assets/img/og.jpg')}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c0b0a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0b0a'/%3E%3Cpath d='M5 24l7-11 4 6 3-4 8 9z' fill='%23efe8dc'/%3E%3Ccircle cx='22' cy='9' r='2.5' fill='%23e8a27c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#05080f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.5' cy='1.1' r='.9'%3E%3Cstop offset='.62' stop-color='%23122a5c'/%3E%3Cstop offset='.7' stop-color='%2366ffc0'/%3E%3Cstop offset='1' stop-color='%2305080f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/manrope-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/cormorant-garamond-cyrillic-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/img/a-open-s.webp">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="modulepreload" href="assets/vendor/three.min.js">
+<link rel="stylesheet" href="assets/css/style.css${stamp('assets/css/style.css')}">
 </head>
 <body>
 <div id="loader" aria-hidden="true">
   <div class="ld-in">
-    <p class="ld-word">${splitWord('мгновение')}</p>
-    <p class="ld-count mono"><span>0</span>%</p>
+    <p class="ld-word">${split('мгновение')}</p>
+    <div class="ld-bar"><i></i></div>
+    <p class="ld-count mono">набираем высоту</p>
   </div>
 </div>
-<div class="grain" aria-hidden="true"></div>
-<div class="cursor" aria-hidden="true"><span></span><em></em></div>
+<canvas id="world" aria-hidden="true"></canvas>
 
-<header class="topbar">
+<header class="topbar clear">
   <a class="logo" href="#top">Ради <i>мгновения</i></a>
   <p class="now mono" aria-live="polite"><span>Начало</span></p>
-  <div class="progress" aria-hidden="true"><i></i></div>
+  <button class="snd mono" type="button" aria-pressed="false" aria-label="Звук"><span>звук</span><i aria-hidden="true"><b></b><b></b><b></b></i></button>
 </header>
 
-<nav class="rail" aria-label="Главы">
-  <a href="#why"><span>Исследование</span></a>
-  ${chapters.map(c => `<a href="#ch-${c.key}"><span>${c.num} ${esc(c.name)}</span></a>`).join('\n  ')}
-  <a href="#gallery"><span>Галерея</span></a>
-  <a href="#outro"><span>Вывод</span></a>
+<nav class="alt" aria-label="Разделы">
+  ${nav.map(([h, t]) => `<a href="${h}"><span>${esc(t)}</span></a>`).join('\n  ')}
+  <div class="alt-m" aria-hidden="true"><b>400 км</b></div>
 </nav>
 
 <main id="top">
 
 <!-- ========== ЗАГОЛОВОК ========== -->
-<section id="hero" data-chapter="Начало">
+<section id="hero" data-chapter="Орбита">
   <div class="hero-sticky">
-    <div class="hero-media">
-      ${heroImgs.map(([id, alt], i) => `<div class="hm-slide${i === 0 ? ' on' : ''}">${img(id, alt, { sizes: '100vw', eager: i === 0, lb: false })}</div>`).join('\n      ')}
-    </div>
-    <div class="hero-mask" aria-hidden="true">
-      <div class="hero-word">
-        <span class="hw-small">ради</span>
-        <span class="hw-big">${splitWord('МГНОВЕНИЯ')}</span>
-      </div>
-    </div>
-    <h1 class="sr">Ради мгновения: туризм ради природных явлений</h1>
+    <div class="op-photo">${img(site.flight[0][0], '', { sizes: '100vw', lb: false })}</div>
+    <h1 class="hero-title" aria-label="Ради мгновения: туризм ради природных явлений">
+      <span class="hw-small">${split(site.titleSmall)}</span>
+      <span class="hw-big">${split(site.titleBig)}</span>
+    </h1>
     <div class="hero-ui">
-      <p class="hu-kicker mono">Лонгрид · туризм ради природных явлений</p>
-      <p class="hu-now mono"><span class="hu-dot"></span><span class="hu-label">${heroImgs[0][2]}</span></p>
-      <p class="hu-scroll mono"><span>листайте</span><i></i></p>
+      <p class="hu-kicker mono">${esc(site.kicker)}</p>
+      <button class="motion mono" type="button" hidden>${esc(site.motionOn)}</button>
+      <p class="hu-scroll mono"><span>спускайтесь</span><i></i></p>
     </div>
     <div class="hero-after">
-      <p class="ha-big">Есть явления, которые нельзя заказать на дом. Их не включишь по кнопке и не перенесёшь на выходные.</p>
-      <p class="ha-small">За ними едут — на край страны, в ночь, в мороз, на вертолёте. Тратят отпуск и накопления ради нескольких минут. Этот лонгрид о том, <em>зачем</em>.</p>
+      <p class="ha-big">${rich(site.heroBig)}</p>
+      <p class="ha-small">${rich(site.heroSmall)}</p>
     </div>
   </div>
 </section>
@@ -277,44 +189,26 @@ const html = `<!doctype html>
 <!-- ========== ИССЛЕДОВАНИЕ ========== -->
 <section id="why" data-chapter="Исследование">
   <div class="why-intro wrap">
-    <p class="kicker mono">Глава 0 · Исследование</p>
-    <p class="scrub-text">Мы тратим отпуск, накопления и нервы, чтобы постоять несколько минут у края гейзера или под небом, которое вдруг загорелось. Психологи называют то, за чем мы едем, одним словом — <em>трепет</em>.</p>
+    <p class="kicker mono">${esc(site.whyKicker)}</p>
+    <p class="scrub-text">${rich(site.whyLead)}</p>
   </div>
-
   <div class="why-grid wrap">
-    <div class="why-sticky">
-      <div class="small-self" aria-hidden="true">
-        <svg viewBox="0 0 400 500">
-          <defs><linearGradient id="ssg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2238"/><stop offset=".6" stop-color="#8a5a64"/><stop offset="1" stop-color="#e8a27c"/></linearGradient></defs>
-          <rect class="ss-sky" width="400" height="500" fill="url(#ssg)"/>
-          <g class="ss-stars"></g>
-          <path class="ss-mtn" d="M-40 500 L120 230 L170 290 L250 150 L440 500Z"/>
-          <path class="ss-snow" d="M250 150 L282 210 L262 202 L248 222 L232 196 L216 214Z"/>
-          <g class="ss-me"><circle cx="200" cy="452" r="7"/><path d="M193 462h14l3 22h-6l-1 14h-6l-1-14h-6z"/></g>
-          <text class="ss-label" x="200" y="436" text-anchor="middle">я</text>
-        </svg>
-        <p class="ss-cap mono">масштаб «я»: <b>100%</b></p>
-      </div>
-    </div>
     <div class="why-list">
-      ${research.map(r => `<article class="rcard" data-spot>
-        <p class="rc-n mono">${r.n}</p>
+      ${research.map(r => `<article class="rcard">
+        <p class="rc-n mono">${esc(r.n)}</p>
         <h3>${esc(r.title)}</h3>
         <p>${esc(r.text)}</p>
         <p class="rc-src mono">${esc(r.src)}</p>
       </article>`).join('\n      ')}
     </div>
   </div>
-
+  <div class="here" aria-hidden="true"><span>${esc(site.here)}</span><b class="mono"></b></div>
   <div class="why-stats wrap">
-    <div class="stat"><b data-count="1">0</b><span>минуты среди высоких деревьев хватило, чтобы люди стали охотнее помогать незнакомцу</span></div>
-    <div class="stat"><b data-count="15">0</b><span>минут прогулки «за трепетом» раз в неделю — и через 8 недель участники чувствовали больше радости и благодарности</span></div>
-    <div class="stat"><b data-count="2003">0</b><span>год, когда трепет впервые подробно описали как отдельную эмоцию</span></div>
+    ${site.stats.map(([n, t]) => `<div class="stat"><b data-count="${n}">${n}</b><span>${esc(t)}</span></div>`).join('\n    ')}
   </div>
-
   <blockquote class="why-quote wrap">
-    <p>«Трепет — это чувство, которое возникает рядом с чем-то огромным, что не укладывается в наше понимание мира».</p>
-    <cite class="mono">Дачер Келтнер, психолог, Калифорнийский университет в Беркли · книга «Awe», 2023 · пересказ</cite>
+    <p>${esc(site.quote)}</p>
+    <cite class="mono">${esc(site.quoteBy)}</cite>
   </blockquote>
 </section>
 
@@ -322,9 +216,9 @@ const html = `<!doctype html>
 <section id="post" data-chapter="Пять писем">
   <div class="post-sticky">
     <div class="post-head wrap">
-      <p class="kicker mono">Пять историй</p>
-      <h2 class="post-h">Пять явлений. Пять поездок. <em>Пять писем</em>, написанных сразу после.</h2>
-      <p class="post-sub">Исследования объясняют трепет цифрами. Люди, которые его пережили, объясняют иначе. Откройте любое письмо.</p>
+      <p class="kicker mono">${esc(site.postKicker)}</p>
+      <h2 class="post-h">${rich(site.postTitle)}</h2>
+      <p class="post-sub">${esc(site.postText)}</p>
     </div>
     <div class="envs">${envelopes}
     </div>
@@ -332,56 +226,57 @@ const html = `<!doctype html>
 </section>
 ${chapters.map(chapter).join('\n')}
 
+<!-- ========== ПОД ЛЬДОМ ========== -->
+<section id="dive" data-chapter="Подо льдом">
+  <div class="dive-sticky">
+    <p class="dive-n" aria-label="1642 метра"><span>0</span><small>м</small></p>
+    <div class="dive-t"><h2>${rich(site.diveTitle)}</h2><p>${esc(site.diveText)}</p></div>
+  </div>
+</section>
+
 <!-- ========== ГАЛЕРЕЯ ========== -->
 <section id="gallery" data-chapter="Галерея">
-  <div class="zp-head wrap">
-    <p class="kicker mono">Галерея</p>
-    <h2>То, ради чего <em>ехали</em></h2>
-  </div>
-  <div class="zp">
-    <div class="zp-sticky">
-      ${zp.map(([id, alt], i) => `<div class="zp-i zp${i}"><div class="zp-box">${img(id, alt, { sizes: i === 0 ? '100vw' : '40vw', lb: false })}</div></div>`).join('\n      ')}
+  <div class="fly">
+    <div class="fly-sticky">
+      <div class="fly-head"><p class="kicker mono">${esc(site.galKicker)}</p><h2>${rich(site.galTitle)}</h2></div>
+      ${flyList}
     </div>
-  </div>
-  <div class="mq">
-    ${mqRow(rowA, 'mq-a')}
-    ${mqRow(rowB, 'mq-b')}
   </div>
 </section>
 
 <!-- ========== КОММЕНТАРИЙ ========== -->
-<section id="after" class="wrap" data-chapter="Комментарий">
-  <div class="after-grid">
-    <div class="after-l">
-      <p class="kicker mono">Комментарий автора</p>
-      <h2 class="after-h">Что увозят <em>с собой</em></h2>
+<section id="after" data-chapter="Комментарий">
+  <div class="wrap">
+    <div class="after-grid">
+      <div class="after-l">
+        <p class="kicker mono">${esc(site.afterKicker)}</p>
+        <h2 class="after-h">${rich(site.afterTitle)}</h2>
+      </div>
+      <div class="after-r">
+        <p class="after-lead">${esc(site.afterLead)}</p>
+        ${site.afterText.map(p => `<p>${esc(p)}</p>`).join('\n        ')}
+      </div>
     </div>
-    <div class="after-r">
-      <p class="after-lead">В каждом из пяти писем есть одно общее: никто не пишет о красивых кадрах. Все пишут о чувстве — как внутри стало тихо, как исчезли мелкие заботы, как захотелось обнять близких.</p>
-      <p>Психологи объясняют и это. В исследовании Лифа Ван Бовена и Томаса Гиловича люди сильнее и дольше радовались деньгам, потраченным на впечатления, чем на вещи. Вещь привыкает к нам и тускнеет. Мгновение со временем становится только ярче: мы пересказываем его, возвращаемся к нему, достраиваем.</p>
-      <p>Поэтому поездка к природному явлению — не трата «на посмотреть». Это вложение в воспоминание, которое не обесценится.</p>
+    <div class="cal-wrap">
+      <h3 class="cal-h">${esc(site.calTitle)}</h3>
+      ${cal}
+      <p class="cal-note mono">${esc(site.calNote)}</p>
     </div>
-  </div>
-  <div class="cal-wrap">
-    <h3 class="cal-h">Когда ловить мгновение</h3>
-    ${cal}
-    <p class="cal-note mono">Сезоны ориентировочные. Сияние и погода в горах расписанию не подчиняются.</p>
   </div>
 </section>
 
 <!-- ========== ВЫВОД ========== -->
 <section id="outro" data-chapter="Вывод">
-  <div class="outro-sky" aria-hidden="true"></div>
-  <div class="wrap outro-in">
-    <p class="kicker mono">Вывод</p>
-    <h2 class="outro-h">Мгновение длится минуты. <em>Память о нём — годы.</em></h2>
+  <div class="wrap">
+    <p class="kicker mono">${esc(site.outroKicker)}</p>
+    <h2 class="outro-h">${rich(site.outroTitle)}</h2>
     <div class="outro-cols">
-      <p>Люди едут на край страны не ради картинки, которую можно найти в интернете за секунду. Они едут за трепетом — чувством, которое возникает только рядом с чем-то огромным и настоящим.</p>
-      <p>Трепет делает нас меньше и одновременно больше. Меньше — потому что рядом с горами, сиянием или полуторакилометровой глубиной тревоги теряют вес. Больше — потому что после него мы спокойнее, щедрее и внимательнее к другим. Так говорят исследования, и так пишут наши герои.</p>
-      <p>И ещё одно: эти мгновения нельзя откладывать бесконечно. Гейзеры меняются, ледники отступают, а жизнь, как заметила Вера Николаевна, иногда пролетает в заботах. Поэтому вывод простой: найдите своё явление.</p>
+      ${site.outroText.map(p => `<p>${esc(p)}</p>`).join('\n      ')}
     </div>
-    <p class="outro-go"><span>И поезжайте.</span></p>
-    <a class="btn-top" href="#top" data-magnetic><span>Вернуться к началу</span><i>↑</i></a>
+  </div>
+  <div class="outro-end wrap">
+    <p class="outro-go" aria-label="${esc(site.outroGo)}">${split(site.outroGo)}</p>
+    <a class="btn-top" href="#top"><span>${esc(site.outroTop)}</span><i>↑</i></a>
   </div>
 </section>
 
@@ -391,7 +286,7 @@ ${chapters.map(chapter).join('\n')}
   <div class="foot-grid">
     <div>
       <p class="foot-logo">Ради <i>мгновения</i></p>
-      <p class="foot-t">Учебный проект по веб-дизайну, 2026. Герои и письма — собирательные образы, придуманные для проекта на основе реальных маршрутов. Факты о явлениях и исследованиях — по источникам ниже.</p>
+      <p class="foot-t">${esc(site.about)}</p>
     </div>
     <div>
       <p class="foot-h mono">Исследования</p>
@@ -401,29 +296,47 @@ ${chapters.map(chapter).join('\n')}
     </div>
   </div>
   <details class="foot-credits">
-    <summary class="mono">Фотографии: авторы и лицензии (Wikimedia Commons)</summary>
+    <summary class="mono">Фотографии и карты: авторы и лицензии</summary>
     <ol>
+        <li>Спутниковые снимки местности — <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>, EOX IT Services GmbH (содержит изменённые данные Copernicus Sentinel 2016–2017), CC BY 4.0</li>
+        <li>Рельеф — <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen; данные SRTM, ArcticDEM, ETOPO1, GMTED2010)</li>
+        <li>Земля днём и ночью — NASA Earth Observatory, Blue Marble и Black Marble</li>
+        <li>Панорама Млечного Пути — <a href="https://commons.wikimedia.org/wiki/File:ESO_-_Milky_Way.jpg" target="_blank" rel="noopener">ESO / S. Brunier</a>, CC BY 4.0</li>
         ${creditList}
     </ol>
   </details>
-  <p class="foot-small mono">Шрифты Cormorant Garamond, Manrope, Caveat, JetBrains Mono — SIL Open Font License. Анимации — GSAP и Lenis.</p>
+  <button class="motion motion-off mono" type="button" hidden>${esc(site.motionOff)}</button>
+  <p class="foot-small mono">Шрифты Cormorant Garamond, Manrope, Caveat, JetBrains Mono — SIL Open Font License. Анимация — GSAP, Lenis, three.js.</p>
 </footer>
 
 <dialog id="lb" aria-label="Просмотр фото">
-  <button class="lb-x" aria-label="Закрыть">×</button>
-  <button class="lb-p" aria-label="Предыдущее фото">←</button>
-  <figure><img alt=""><figcaption class="mono"></figcaption></figure>
-  <button class="lb-n" aria-label="Следующее фото">→</button>
+  <div class="lb-stage"><img alt=""></div>
+  <p class="lb-cap mono"></p>
+  <button class="lb-p" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lb-n" type="button" aria-label="Следующее фото"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="lb-x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 </dialog>
 
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/SplitText.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
-<script src="assets/js/scenes.js"></script>
-<script src="assets/js/main.js"></script>
+<script src="assets/js/sound.js${stamp('assets/js/sound.js')}"></script>
+<script>window.WORLD_SRC='./world.js${stamp('assets/js/world.js')}'</script>
+<script src="assets/js/main.js${stamp('assets/js/main.js')}"></script>
 </body>
 </html>
 `;
 fs.writeFileSync(path.join(root, 'index.html'), html);
 console.log('index.html', (html.length / 1024).toFixed(0) + ' KB');
+
+/* ---------------- просмотр у себя на компьютере ---------------- */
+if (process.argv.includes('--serve')) {
+  const http = await import('node:http');
+  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.json': 'application/json' };
+  http.createServer((q, s) => {
+    let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(root, path.normalize(p)); if (!f.startsWith(root)) { s.writeHead(403); return s.end(); }
+    fs.readFile(f, (e, b) => { if (e) { s.writeHead(404); return s.end('нет такого файла'); } s.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); s.end(b); });
+  }).listen(8080, '127.0.0.1', () => console.log('Открывайте http://127.0.0.1:8080  (остановить — Ctrl+C)'));
+}

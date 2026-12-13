@@ -1,273 +1,23 @@
 {
- "m-hero1": {
-  "title": "Вид на Эльбрус по пути в Джилы-Су.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%AD%D0%BB%D1%8C%D0%B1%D1%80%D1%83%D1%81_%D0%BF%D0%BE_%D0%BF%D1%83%D1%82%D0%B8_%D0%B2_%D0%94%D0%B6%D0%B8%D0%BB%D1%8B-%D0%A1%D1%83.jpg",
-  "artist": "Ted.ns",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 5440,
-  "h": 3627,
-  "ratio": 1.5
- },
- "m-hero2": {
-  "title": "Glaciers of the south-eastern slope of Elbrus.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Glaciers_of_the_south-eastern_slope_of_Elbrus.jpg",
-  "artist": "Александр Байдуков",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 6016,
-  "h": 3384,
-  "ratio": 1.778
- },
- "m-g1": {
-  "title": "National Park of Elbrus region. View from the foot of Elbrus from the altitude of 4000 meters.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:National_Park_of_Elbrus_region._View_from_the_foot_of_Elbrus_from_the_altitude_of_4000_meters.jpg",
-  "artist": "Александр Байдуков",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 6016,
-  "h": 4016,
-  "ratio": 1.498
- },
- "m-g2": {
-  "title": "Lake Azau (Lake Elbrus) 3264 m.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Lake_Azau_(Lake_Elbrus)_3264_m.jpg",
-  "artist": "Александр Байдуков",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 6016,
-  "h": 4016,
-  "ratio": 1.498
- },
- "m-g3": {
-  "title": "Donguzorun Glacier.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Donguzorun_Glacier.jpg",
-  "artist": "Александр Байдуков",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 6016,
-  "h": 4016,
-  "ratio": 1.498
- },
- "m-g4": {
-  "title": "Donnerkogel-Glühen.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Donnerkogel-Gl%C3%BChen.jpg",
-  "artist": "FkMohr",
-  "license": "CC BY-SA 3.0 de",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
-  "w": 6000,
-  "h": 3376,
-  "ratio": 1.778
- },
- "m-g5": {
-  "title": "Alpenglow on Everest.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Alpenglow_on_Everest.jpg",
-  "artist": "NASA Goddard Space Flight Center",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 3456,
-  "h": 2592,
-  "ratio": 1.333
- },
- "m-g6": {
-  "title": "Alpenglow, Mount Herard Above Dunes (27234785489).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Alpenglow,_Mount_Herard_Above_Dunes_(27234785489).jpg",
-  "artist": "Great Sand Dunes National Park and Preserve",
+ "a-iss": {
+  "title": "ISS-45 Moscow, Russia night view.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ISS-45_Moscow,_Russia_night_view.jpg",
+  "artist": "NASA",
   "license": "Public domain",
   "licenseUrl": "",
-  "w": 4608,
-  "h": 3456,
-  "ratio": 1.333
- },
- "g-open": {
-  "title": "Smouldering valley of geysers (53160752870).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Smouldering_valley_of_geysers_(53160752870).jpg",
-  "artist": "Kandukuru Nagarjun from Bangalore, India",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 6000,
-  "h": 3750,
-  "ratio": 1.6
- },
- "g-hero1": {
-  "title": "Smoke on the valley (53160794250).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Smoke_on_the_valley_(53160794250).jpg",
-  "artist": "Kandukuru Nagarjun from Bangalore, India",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 5044,
-  "h": 3152,
-  "ratio": 1.6
- },
- "g-hero2": {
-  "title": "Green ferns (53160915768).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Green_ferns_(53160915768).jpg",
-  "artist": "Kandukuru Nagarjun from Bangalore, India",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 3069,
-  "h": 4603,
-  "ratio": 0.667
- },
- "g-g1": {
-  "title": "Valley of Geysers (Kamchatka, 2020)-3.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Valley_of_Geysers_(Kamchatka,_2020)-3.jpg",
-  "artist": "Rubin16",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 2305,
-  "h": 1537,
-  "ratio": 1.5
- },
- "g-g2": {
-  "title": "Glacier and Geyser (53160418501).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Glacier_and_Geyser_(53160418501).jpg",
-  "artist": "Kandukuru Nagarjun from Bangalore, India",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 4471,
-  "h": 2794,
-  "ratio": 1.6
- },
- "g-g3": {
-  "title": "Kidney-shaped geyser bubbling over (53160573624).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Kidney-shaped_geyser_bubbling_over_(53160573624).jpg",
-  "artist": "Kandukuru Nagarjun from Bangalore, India",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 3509,
-  "h": 1974,
-  "ratio": 1.778
- },
- "g-g4": {
-  "title": "Fumarole in the Mutnovsky Volcano - Kamčatka, Russian Federation - Summer 1993 01.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Fumarole_in_the_Mutnovsky_Volcano_-_Kam%C4%8Datka,_Russian_Federation_-_Summer_1993_01.jpg",
-  "artist": "Giorgio Galeotti /Panoramio Contributor Giorgio Galeotti",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "w": 2900,
-  "h": 1970,
-  "ratio": 1.472
- },
- "g-g5": {
-  "title": "Термальные проявления.JPG",
-  "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B5%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5_%D0%BF%D1%80%D0%BE%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.JPG",
-  "artist": "Jeskela",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 1632,
-  "h": 1224,
-  "ratio": 1.333
- },
- "g-g6": {
-  "title": "Kamchatka DSC 1204-1 (15563908563).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Kamchatka_DSC_1204-1_(15563908563).jpg",
-  "artist": "kuhnmi",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 6000,
-  "h": 4000,
-  "ratio": 1.5
- },
- "s-open": {
-  "title": "Perseid Meteor Shower (201508130001HQ).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130001HQ).jpg",
-  "artist": "Bill Ingalls",
-  "license": "Public domain",
-  "licenseUrl": "",
-  "w": 3280,
-  "h": 3280,
-  "ratio": 1
- },
- "s-hero1": {
-  "title": "018 Human looking at the stars during Perseids with the Milky Way in the background Photo by Giles Laurent.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:018_Human_looking_at_the_stars_during_Perseids_with_the_Milky_Way_in_the_background_Photo_by_Giles_Laurent.jpg",
-  "artist": "Giles Laurent",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 7612,
-  "h": 5075,
-  "ratio": 1.5
- },
- "s-hero2": {
-  "title": "Perseids 2015.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Perseids_2015.jpg",
-  "artist": "mLu.fotos from Germany",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 2400,
-  "h": 1600,
-  "ratio": 1.5
- },
- "s-g1": {
-  "title": "Perseid meteor shower.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Perseid_meteor_shower.jpg",
-  "artist": "Jared Tennant",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 2592,
-  "h": 1727,
-  "ratio": 1.501
- },
- "s-g2": {
-  "title": "Perseids meteor over HaHubarot lookout near Ezuz, western Negev desert, Israel.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Perseids_meteor_over_HaHubarot_lookout_near_Ezuz,_western_Negev_desert,_Israel.jpg",
-  "artist": "Alexey Goral",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 2048,
-  "h": 1364,
-  "ratio": 1.501
- },
- "s-g3": {
-  "title": "Perseid meteor - 13 Aug. 2013.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Perseid_meteor_-_13_Aug._2013.jpg",
-  "artist": "Kim MyoungSung",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 4608,
-  "h": 3456,
-  "ratio": 1.333
- },
- "s-g4": {
-  "title": "Milky way + Perseids meteor shower (2014).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Milky_way_%2B_Perseids_meteor_shower_(2014).jpg",
-  "artist": "452345",
-  "license": "CC0",
-  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "w": 2500,
-  "h": 1664,
-  "ratio": 1.502
- },
- "s-g5": {
-  "title": "Perseid Meteor Shower (201508130002HQ).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130002HQ).jpg",
-  "artist": "Bill Ingalls",
-  "license": "Public domain",
-  "licenseUrl": "",
-  "w": 6128,
-  "h": 4544,
-  "ratio": 1.348
- },
- "s-g6": {
-  "title": "The 2010 Perseids over the VLT.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:The_2010_Perseids_over_the_VLT.jpg",
-  "artist": "ESO/S. Guisard",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "w": 5616,
-  "h": 3744,
-  "ratio": 1.5
+  "ratio": 1.502,
+  "w1": 1000,
+  "w2": 2200
  },
  "a-open": {
-  "title": "Aurora borealis over Saana fell.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Saana_fell.jpg",
-  "artist": "WikiLucas00",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 4574,
-  "h": 2572,
-  "ratio": 1.778
+  "title": "Aurora borealis over Eielson Air Force Base, Alaska.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg",
+  "artist": "United States Air Force photo by Senior Airman Joshua Strang",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "ratio": 1.535,
+  "w1": 1000,
+  "w2": 2200
  },
  "a-hero1": {
   "title": "Virmalised 18.03.15 - Aurora Borealis 18.03.15 (2).jpg",
@@ -275,9 +25,9 @@
   "artist": "Kristian Pikner",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 4907,
-  "h": 6495,
-  "ratio": 0.756
+  "ratio": 0.755,
+  "w1": 800,
+  "w2": 1600
  },
  "a-hero2": {
   "title": "Zorza polarna, Lucim-01.jpg",
@@ -285,19 +35,19 @@
   "artist": "Aneta p",
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "w": 7008,
-  "h": 4672,
-  "ratio": 1.5
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
  },
  "a-g1": {
-  "title": "Aurora in Abisko near Torneträsk.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Aurora_in_Abisko_near_Tornetr%C3%A4sk.jpg",
-  "artist": "Pavel.shyshkouski",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 5442,
-  "h": 3628,
-  "ratio": 1.5
+  "title": "Green Phoenix Rising - Norway.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Green_Phoenix_Rising_-_Norway.jpg",
+  "artist": "Eric Kilby",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
  },
  "a-g2": {
   "title": "039 Northern lights over Mývatn (Iceland) Photo by Giles Laurent.jpg",
@@ -305,39 +55,39 @@
   "artist": "Giles Laurent",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 6837,
-  "h": 4560,
-  "ratio": 1.499
+  "ratio": 1.499,
+  "w1": 1000,
+  "w2": 2200
  },
  "a-g3": {
-  "title": "Virmalised 18.03.15 - Aurora Borealis 18.03.15 (4).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Virmalised_18.03.15_-_Aurora_Borealis_18.03.15_(4).jpg",
+  "title": "Virmalised 17.03.15.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Virmalised_17.03.15.jpg",
   "artist": "Kristian Pikner",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 9440,
-  "h": 3211,
-  "ratio": 2.94
+  "ratio": 2.785,
+  "w1": 1000,
+  "w2": 2200
  },
  "a-g4": {
-  "title": "Virmalised 18.03.15 - Aurora Borealis 18.03.15 (3).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Virmalised_18.03.15_-_Aurora_Borealis_18.03.15_(3).jpg",
+  "title": "Virmalised 18.03.15 (4).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Virmalised_18.03.15_(4).jpg",
   "artist": "Kristian Pikner",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 4778,
-  "h": 6606,
-  "ratio": 0.723
+  "ratio": 0.822,
+  "w1": 800,
+  "w2": 1600
  },
  "a-g5": {
-  "title": "Virmalised 18.03.15 - Aurora Borealis 18.03.15 (5).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Virmalised_18.03.15_-_Aurora_Borealis_18.03.15_(5).jpg",
-  "artist": "Kristian Pikner",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 5877,
-  "h": 2890,
-  "ratio": 2.034
+  "title": "Polar lights over dark trees (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Polar_lights_over_dark_trees_(Unsplash).jpg",
+  "artist": "Vincent Guth vingtcent",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "ratio": 1.498,
+  "w1": 1000,
+  "w2": 2200
  },
  "a-g6": {
   "title": "Всполох.jpg",
@@ -345,9 +95,9 @@
   "artist": "Ted.ns",
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "w": 5901,
-  "h": 3934,
-  "ratio": 1.5
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
  },
  "a-g7": {
   "title": "Gentle but wide green aurora display over Levi, Kittilä, Lapland, Finland, 2023 September - 2.jpg",
@@ -355,9 +105,279 @@
   "artist": "Ximonic (Simo Räsänen)",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 4200,
-  "h": 2806,
-  "ratio": 1.496
+  "ratio": 1.497,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "s-hero1": {
+  "title": "018 Human looking at the stars during Perseids with the Milky Way in the background Photo by Giles Laurent.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:018_Human_looking_at_the_stars_during_Perseids_with_the_Milky_Way_in_the_background_Photo_by_Giles_Laurent.jpg",
+  "artist": "Giles Laurent",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "s-hero2": {
+  "title": "Milky way in Elbrus.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Milky_way_in_Elbrus.jpg",
+  "artist": "oliwok",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "ratio": 0.667,
+  "w1": 800,
+  "w2": 1600
+ },
+ "s-g1": {
+  "title": "Aurora and perseids.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Aurora_and_perseids.jpg",
+  "artist": "Stephan Sprinz",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "ratio": 1.503,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "s-g2": {
+  "title": "035 Vertical panorama of the Milky Way during Perseids seen from Oeschinensee Photo by Giles Laurent.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:035_Vertical_panorama_of_the_Milky_Way_during_Perseids_seen_from_Oeschinensee_Photo_by_Giles_Laurent.jpg",
+  "artist": "Giles Laurent",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 0.96,
+  "w1": 800,
+  "w2": 1600
+ },
+ "s-g3": {
+  "title": "Perseid meteor - 13 Aug. 2013.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Perseid_meteor_-_13_Aug._2013.jpg",
+  "artist": "Kim MyoungSung",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "ratio": 1.333,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "s-g4": {
+  "title": "Perseid Meteor Shower over the Ocotillo Patch; 8-12-15 (20713070995).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_over_the_Ocotillo_Patch;_8-12-15_(20713070995).jpg",
+  "artist": "Joshua Tree National Park",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "ratio": 1.498,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "s-g5": {
+  "title": "Milky Way and Perseid meteor at Big Sand Lake, MN.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Milky_Way_and_Perseid_meteor_at_Big_Sand_Lake,_MN.jpg",
+  "artist": "Lorie Shaull",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "s-g6": {
+  "title": "Milky Way Galaxy and Kandersteg viewed from the Blümlisalphütte at night.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Milky_Way_Galaxy_and_Kandersteg_viewed_from_the_Bl%C3%BCmlisalph%C3%BCtte_at_night.jpg",
+  "artist": "Deralpinbergsteiger",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.663,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "s-g7": {
+  "title": "The 2010 Perseids over the VLT.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_2010_Perseids_over_the_VLT.jpg",
+  "artist": "ESO/S. Guisard",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-hero1": {
+  "title": "Вид на Эльбрус по пути в Джилы-Су.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%AD%D0%BB%D1%8C%D0%B1%D1%80%D1%83%D1%81_%D0%BF%D0%BE_%D0%BF%D1%83%D1%82%D0%B8_%D0%B2_%D0%94%D0%B6%D0%B8%D0%BB%D1%8B-%D0%A1%D1%83.jpg",
+  "artist": "Ted.ns",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-hero2": {
+  "title": "Elbrus from Cheget.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elbrus_from_Cheget.jpg",
+  "artist": "Dmitry A. Mottl",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-g1": {
+  "title": "Tõus 83.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:T%C3%B5us_83.jpg",
+  "artist": "Jaan Künnap",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-g2": {
+  "title": "Жизнеутверждающий рассвет.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D0%B7%D0%BD%D0%B5%D1%83%D1%82%D0%B2%D0%B5%D1%80%D0%B6%D0%B4%D0%B0%D1%8E%D1%89%D0%B8%D0%B9_%D1%80%D0%B0%D1%81%D1%81%D0%B2%D0%B5%D1%82.jpg",
+  "artist": "Nina Zhavoronkova 2020",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.824,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-g3": {
+  "title": "Эльбрус летним утром.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%AD%D0%BB%D1%8C%D0%B1%D1%80%D1%83%D1%81_%D0%BB%D0%B5%D1%82%D0%BD%D0%B8%D0%BC_%D1%83%D1%82%D1%80%D0%BE%D0%BC.jpg",
+  "artist": "Dendaris",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "ratio": 2.41,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-g4": {
+  "title": "Рассвет в Хибинах.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%81%D1%81%D0%B2%D0%B5%D1%82_%D0%B2_%D0%A5%D0%B8%D0%B1%D0%B8%D0%BD%D0%B0%D1%85.jpg",
+  "artist": "Peace151",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.503,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-g5": {
+  "title": "Morning light on Electric Peak.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Morning_light_on_Electric_Peak.jpg",
+  "artist": "Jacob W. Frank",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-g6": {
+  "title": "Alpenglow on Snowy Star Dune and Crestone Peaks (31601451293).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Alpenglow_on_Snowy_Star_Dune_and_Crestone_Peaks_(31601451293).jpg",
+  "artist": "Great Sand Dunes National Park and Preserve",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "ratio": 1.333,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "m-g7": {
+  "title": "Spring Alpenglow on Crestone Peaks (34109857212).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spring_Alpenglow_on_Crestone_Peaks_(34109857212).jpg",
+  "artist": "Great Sand Dunes National Park and Preserve",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "ratio": 1.333,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "g-open": {
+  "title": "Smouldering valley of geysers (53160752870).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Smouldering_valley_of_geysers_(53160752870).jpg",
+  "artist": "Kandukuru Nagarjun from Bangalore, India",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "ratio": 1.6,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "g-hero1": {
+  "title": "Smoke on the valley (53160794250).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Smoke_on_the_valley_(53160794250).jpg",
+  "artist": "Kandukuru Nagarjun from Bangalore, India",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "ratio": 1.6,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "g-hero2": {
+  "title": "Green ferns (53160915768).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Green_ferns_(53160915768).jpg",
+  "artist": "Kandukuru Nagarjun from Bangalore, India",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "ratio": 0.667,
+  "w1": 800,
+  "w2": 1600
+ },
+ "g-g1": {
+  "title": "Dachnye Hot Springs, Mutnovsky geothermal field.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dachnye_Hot_Springs,_Mutnovsky_geothermal_field.jpg",
+  "artist": "-= Nikita Zhuravlev =-",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "g-g2": {
+  "title": "Glacier and Geyser (53160418501).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Glacier_and_Geyser_(53160418501).jpg",
+  "artist": "Kandukuru Nagarjun from Bangalore, India",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "ratio": 1.6,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "g-g3": {
+  "title": "Kidney-shaped geyser bubbling over (53160573624).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kidney-shaped_geyser_bubbling_over_(53160573624).jpg",
+  "artist": "Kandukuru Nagarjun from Bangalore, India",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "ratio": 1.778,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "g-g4": {
+  "title": "Fumarole in the Mutnovsky Volcano - Kamčatka, Russian Federation - Summer 1993 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fumarole_in_the_Mutnovsky_Volcano_-_Kam%C4%8Datka,_Russian_Federation_-_Summer_1993_01.jpg",
+  "artist": "Giorgio Galeotti /Panoramio Contributor Giorgio Galeotti",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "ratio": 1.472,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "g-g5": {
+  "title": "2015 кратер вулкана Мутновский.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2015_%D0%BA%D1%80%D0%B0%D1%82%D0%B5%D1%80_%D0%B2%D1%83%D0%BB%D0%BA%D0%B0%D0%BD%D0%B0_%D0%9C%D1%83%D1%82%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9.jpg",
+  "artist": "Georgy Gerasimov",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.789,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "g-g6": {
+  "title": "Kamchatka DSC 1204-1 (15563908563).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kamchatka_DSC_1204-1_(15563908563).jpg",
+  "artist": "kuhnmi",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
  },
  "b-open": {
   "title": "Black ice of Baikal.jpg",
@@ -365,19 +385,19 @@
   "artist": "Sergey Pesterev",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 7071,
-  "h": 4719,
-  "ratio": 1.499
+  "ratio": 1.498,
+  "w1": 1000,
+  "w2": 2200
  },
  "b-hero1": {
-  "title": "Expedition Bergans Baikal 2010, crossing of the cracks in the ice.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Expedition_Bergans_Baikal_2010,_crossing_of_the_cracks_in_the_ice.jpg",
-  "artist": "Pavelblazek - pavelblazek.com",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "w": 1600,
-  "h": 1063,
-  "ratio": 1.505
+  "title": "Beauty of Baikal.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beauty_of_Baikal.jpg",
+  "artist": "Iurii Volkov",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.5,
+  "w1": 1000,
+  "w2": 2200
  },
  "b-hero2": {
   "title": "Lake Baikal in winter.jpg",
@@ -385,9 +405,9 @@
   "artist": "Sergey Pesterev",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 7360,
-  "h": 4912,
-  "ratio": 1.499
+  "ratio": 1.498,
+  "w1": 1000,
+  "w2": 2200
  },
  "b-g1": {
   "title": "Baikal ice on sunset.jpg",
@@ -395,39 +415,39 @@
   "artist": "Sergey Pesterev",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 11447,
-  "h": 4711,
-  "ratio": 2.43
+  "ratio": 2.43,
+  "w1": 1000,
+  "w2": 2200
  },
  "b-g2": {
-  "title": "Baikal ice (393343618).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Baikal_ice_(393343618).jpg",
-  "artist": "Vladislav Bezrukov from Walldorf, Germany",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "w": 2560,
-  "h": 1920,
-  "ratio": 1.333
- },
- "b-g3": {
-  "title": "Ice On Ice (173077185).jpeg",
-  "page": "https://commons.wikimedia.org/wiki/File:Ice_On_Ice_(173077185).jpeg",
-  "artist": "Simon Matzinger",
-  "license": "CC BY 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-  "w": 2048,
-  "h": 1536,
-  "ratio": 1.333
- },
- "b-g4": {
-  "title": "Mirror of Baikal.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Mirror_of_Baikal.jpg",
-  "artist": "Olya sokov",
+  "title": "Ice Hummocks near Listvyanka.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ice_Hummocks_near_Listvyanka.jpg",
+  "artist": "Victor Gleim",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 4032,
-  "h": 3024,
-  "ratio": 1.333
+  "ratio": 1.501,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "b-g3": {
+  "title": "Baikal ice on sunset 4.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Baikal_ice_on_sunset_4.jpg",
+  "artist": "Sergey Pesterev",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.498,
+  "w1": 1000,
+  "w2": 2200
+ },
+ "b-g4": {
+  "title": "Ogoy island in winter.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ogoy_island_in_winter.jpg",
+  "artist": "Sergey Pesterev",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "ratio": 1.498,
+  "w1": 1000,
+  "w2": 2200
  },
  "b-g5": {
   "title": "Ice cave on Olkhon island.jpg",
@@ -435,28 +455,18 @@
   "artist": "Sergey Pesterev",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 7360,
-  "h": 4912,
-  "ratio": 1.499
+  "ratio": 1.498,
+  "w1": 1000,
+  "w2": 2200
  },
  "b-g6": {
-  "title": "Expedition Bergans Baikal 2010, cracks in the ice.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Expedition_Bergans_Baikal_2010,_cracks_in_the_ice.jpg",
-  "artist": "Pavelblazek - pavelblazek.com",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "w": 1600,
-  "h": 1065,
-  "ratio": 1.502
- },
- "b-g7": {
-  "title": "Baikal ice on sunset 4.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Baikal_ice_on_sunset_4.jpg",
-  "artist": "Sergey Pesterev",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "w": 7012,
-  "h": 4680,
-  "ratio": 1.499
+  "title": "Frozen Lake Baikal. (32419140034).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frozen_Lake_Baikal._(32419140034).jpg",
+  "artist": "Simon Matzinger from Austria",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "ratio": 1.338,
+  "w1": 1000,
+  "w2": 2200
  }
 }
